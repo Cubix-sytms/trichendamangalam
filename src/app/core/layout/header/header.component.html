@@ -65,91 +65,71 @@
 
       <!-- MODERN USER PROFILE (Person icon in the end) -->
       <div class="user-section">
-        <button
-          type="button"
-          [matMenuTriggerFor]="userMenu"
-          #menuTrigger="matMenuTrigger"
-          class="user-btn user-btn-icon"
-          [class.menu-open]="menuTrigger.menuOpen"
-          aria-label="User Profile"
-          title="User Profile"
-          [attr.aria-expanded]="menuTrigger.menuOpen"
-        >
+        <button type="button" [matMenuTriggerFor]="userMenu" #menuTrigger="matMenuTrigger"
+          class="user-btn user-btn-icon" [class.menu-open]="menuTrigger.menuOpen" aria-label="User Profile"
+          title="User Profile" [attr.aria-expanded]="menuTrigger.menuOpen">
           <span class="user-avatar">
             <mat-icon>person</mat-icon>
             <span class="online-indicator"></span>
           </span>
         </button>
 
-  <!-- PROFILE DROPDOWN -->
-  <mat-menu
-    #userMenu="matMenu"
-    class="modern-user-menu"
-    xPosition="before"
-    yPosition="below"
-    [overlapTrigger]="false"
-  >
+        <!-- PROFILE DROPDOWN -->
+        <mat-menu #userMenu="matMenu" class="modern-user-menu" xPosition="before" yPosition="below"
+          [overlapTrigger]="false">
 
-    <div class="profile-menu-header" (click)="$event.stopPropagation()">
-      <div class="profile-menu-avatar">
-        <mat-icon>person</mat-icon>
-      </div>
+          <div class="profile-menu-header" (click)="$event.stopPropagation()">
+            <div class="profile-menu-avatar">
+              <mat-icon>person</mat-icon>
+            </div>
 
-      <div class="profile-menu-info">
-        <div class="profile-menu-label">Signed in</div>
-        <div class="profile-menu-name">{{ userName }}</div>
-        <div class="profile-menu-status">
-          <span class="status-dot"></span>
-          Active
-        </div>
-      </div>
-    </div>
+            <div class="profile-menu-info">
+              <div class="profile-menu-label">Signed in</div>
+              <div class="profile-menu-name">{{ userName }}</div>
+              <div class="profile-menu-status">
+                <span class="status-dot"></span>
+                Active
+              </div>
+            </div>
+          </div>
 
-    <div class="profile-menu-caption">ACCOUNT SETTINGS</div>
+          <div class="profile-menu-caption">ACCOUNT SETTINGS</div>
 
-    <button
-      mat-menu-item
-      class="modern-menu-item"
-      (click)="openChangepasswordDialog()"
-    >
-      <!-- <span class="menu-item-icon password-icon">
+          <button mat-menu-item class="modern-menu-item" (click)="openChangepasswordDialog()">
+            <!-- <span class="menu-item-icon password-icon">
         <mat-icon>lock_reset</mat-icon>
       </span> -->
 
-      <span class="menu-item-text">
-        <span class="menu-item-title">Change Password</span>
-        <span class="menu-item-subtitle">Update account security</span>
-      </span>
+            <span class="menu-item-text">
+              <span class="menu-item-title">Change Password</span>
+              <span class="menu-item-subtitle">Update account security</span>
+            </span>
 
-      <mat-icon class="menu-item-chevron">chevron_right</mat-icon>
-    </button>
+            <mat-icon class="menu-item-chevron">chevron_right</mat-icon>
+          </button>
 
-    <div class="modern-menu-divider"></div>
+          <div class="modern-menu-divider"></div>
 
-    <button
-      mat-menu-item
-      class="modern-menu-item logout-menu-item"
-      (click)="logout()"
-    >
-      <!-- <span class="menu-item-icon logout-icon">
+          <button mat-menu-item class="modern-menu-item logout-menu-item" (click)="logout()">
+            <!-- <span class="menu-item-icon logout-icon">
         <mat-icon>logout</mat-icon>
       </span> -->
 
-      <span class="menu-item-text">
-        <span class="menu-item-title">Logout</span>
-        <span class="menu-item-subtitle">Sign out of your account</span>
-      </span>
+            <span class="menu-item-text">
+              <span class="menu-item-title">Logout</span>
+              <span class="menu-item-subtitle">Sign out of your account</span>
+            </span>
 
-      <mat-icon class="menu-item-chevron">chevron_right</mat-icon>
-    </button>
+            <mat-icon class="menu-item-chevron">chevron_right</mat-icon>
+          </button>
 
-    <div class="profile-menu-footer">
-      TEMPLE MANAGEMENT SYSTEM
-    </div>
+          <div class="profile-menu-footer">
+            TEMPLE MANAGEMENT SYSTEM
+          </div>
 
-  </mat-menu>
+        </mat-menu>
 
-</div>
+      </div>
 
     </div>
   </div>
