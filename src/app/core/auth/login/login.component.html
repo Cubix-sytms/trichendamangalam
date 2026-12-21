@@ -6,7 +6,7 @@
   <div class="background-glow glow-two" aria-hidden="true"></div>
 
   <div *ngIf="notification" class="alert-banner" role="status" aria-live="polite">
-    <div class="alert-icon-box"><mat-icon>campaign</mat-icon></div>
+    <div class="alert-icon-box"><mat-icon>campaign </mat-icon></div>
     <div class="alert-text-wrapper">
       <div class="alert-label">ANNOUNCEMENT</div>
       <div class="alert-marquee"><span class="alert-text">{{ notification }}</span></div>
@@ -27,9 +27,12 @@
           <div class="temple-logo-wrapper">
             <div class="logo-halo" aria-hidden="true"></div>
             <img [src]="getlogo()" class="temple-image" alt="Temple Logo" />
+
+
           </div>
           <div class="temple-name-wrapper">
             <h1 class="temple-name">{{ templeName }}</h1>
+            <!-- <h1 class="temple-name">പെരിങ്ങനാട് തൃച്ചേന്ദമംഗലം ശ്രീ മഹാദേവർ ക്ഷേത്രം</h1> -->
           </div>
           <div class="gold-divider" aria-hidden="true"><span></span><mat-icon>filter_vintage</mat-icon><span></span>
           </div>
@@ -41,58 +44,76 @@
           <div class="system-indicator"><span class="status-dot"></span><span>Counter Management Portal</span></div>
         </div>
       </div>
+      <svg class="wave-divider" viewBox="0 0 120 800" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="waveGoldStroke" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e5b96f" stop-opacity="0.85" />
+            <stop offset="48%" stop-color="#ffe29f" stop-opacity="1" />
+            <stop offset="100%" stop-color="#c9953c" stop-opacity="0.8" />
+          </linearGradient>
+        </defs>
+        <path d="M 18 0 C 92 210, 8 540, 82 800 L 122 800 L 122 0 Z" fill="#f5f8fd" />
+        <path d="M 18 0 C 92 210, 8 540, 82 800" fill="none" stroke="url(#waveGoldStroke)" stroke-width="3.5" />
+      </svg>
     </section>
 
     <section class="right-side" aria-label="Counter login">
-      <div class="version"><span class="version-dot"></span>Version 1.0</div>
-      <div class="login-content">
-        <div class="company-logo-wrapper">
-          <img src="assets/images/logo.jpg" class="company-logo" alt="Software Company Logo" />
-        </div>
-        <div class="login-heading">
-          <div class="welcome-tag"><mat-icon>verified_user</mat-icon>SECURE COUNTER ACCESS</div>
-          <h2>Login</h2>
-          <p>Please enter your login credentials to access your counter dashboard.</p>
-        </div>
+      <div class="right-ornament" aria-hidden="true"></div>
+      <div class="login-card">
+        <div class="version"><span class="version-dot"></span>Version 1.0</div>
+        <div class="login-content">
+          <div class="company-logo-wrapper">
+            <img src="assets/images/logo.jpg" class="company-logo" alt="Software Company Logo" />
+          </div>
+          <div class="login-heading">
+            <div class="welcome-tag"><mat-icon>verified_user</mat-icon>SECURE COUNTER ACCESS</div>
+            <h2>Login</h2>
+            <p>Please enter your login credentials to access your counter dashboard.</p>
+          </div>
 
-        <div *ngIf="errorMessage" class="error-message" role="alert">
-          <mat-icon>error_outline</mat-icon><span>{{ errorMessage }}</span>
-        </div>
+          <div *ngIf="errorMessage" class="error-message" role="alert">
+            <mat-icon>error_outline</mat-icon><span>{{ errorMessage }}</span>
+          </div>
 
-        <form [formGroup]="loginForm" class="login-form" (ngSubmit)="submitLogin(loginForm.value)">
-          <mat-form-field appearance="fill" floatLabel="auto" class="line-field">
-            <mat-label>Login ID</mat-label>
-            <mat-icon matPrefix class="field-prefix">person_outline</mat-icon>
-            <input #usernameInput matInput formControlName="username" autocomplete="username"
-              (keydown.enter)="focusPassword($event)" />
-          </mat-form-field>
+          <form [formGroup]="loginForm" class="login-form" (ngSubmit)="submitLogin(loginForm.value)">
+            <div class="field-group">
+              <label class="field-label" for="login-username">Login ID</label>
+              <mat-form-field appearance="fill" class="line-field">
+                <mat-icon matPrefix class="field-prefix">person_outline</mat-icon>
+                <input id="login-username" #usernameInput matInput formControlName="username" autocomplete="username"
+                  (keydown.enter)="focusPassword($event)" />
+              </mat-form-field>
+            </div>
 
-          <mat-form-field appearance="fill" floatLabel="auto" class="line-field">
-            <mat-label>Password</mat-label>
-            <mat-icon matPrefix class="field-prefix">lock_outline</mat-icon>
-            <input #passwordInput matInput [type]="hide ? 'password' : 'text'" formControlName="password"
-              autocomplete="current-password" />
-            <button type="button" mat-icon-button matSuffix class="password-toggle"
-              [attr.aria-label]="hide ? 'Show password' : 'Hide password'" [attr.aria-pressed]="!hide"
-              (click)="hide = !hide">
-              <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <div class="field-group">
+              <label class="field-label" for="login-password">Password</label>
+              <mat-form-field appearance="fill" class="line-field">
+                <mat-icon matPrefix class="field-prefix">lock_outline</mat-icon>
+                <input id="login-password" #passwordInput matInput [type]="hide ? 'password' : 'text'"
+                  formControlName="password" autocomplete="current-password" />
+                <button type="button" mat-icon-button matSuffix class="password-toggle"
+                  [attr.aria-label]="hide ? 'Show password' : 'Hide password'" [attr.aria-pressed]="!hide"
+                  (click)="hide = !hide">
+                  <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+
+            <button type="submit" mat-raised-button class="submit" [disabled]="loading || loginForm.invalid">
+              <span class="submit-content">
+                <mat-icon>{{ loading ? 'hourglass_empty' : 'login' }}</mat-icon>
+                <span>{{ loading ? 'Signing In...' : 'Secure Login' }}</span>
+                <mat-icon *ngIf="!loading" class="submit-arrow">arrow_forward</mat-icon>
+              </span>
             </button>
-          </mat-form-field>
+          </form>
 
-          <button type="submit" mat-raised-button class="submit" [disabled]="loading || loginForm.invalid">
-            <span class="submit-content">
-              <mat-icon>{{ loading ? 'hourglass_empty' : 'login' }}</mat-icon>
-              <span>{{ loading ? 'Signing In...' : 'Secure Login' }}</span>
-              <mat-icon *ngIf="!loading" class="submit-arrow">arrow_forward</mat-icon>
-            </span>
-          </button>
-        </form>
-
-        <div class="security-note"><mat-icon>shield</mat-icon><span>Authorized personnel access only. Your session is
-            protected.</span></div>
+          <div class="security-note"><mat-icon>shield</mat-icon><span>Authorized personnel access only. Your session is
+              protected.</span></div>
+        </div>
+        <div class="login-bottom"><span class="bottom-line"></span><span>POWERED BY CUBIX SOFTWARE SOLUTIONS</span><span
+            class="bottom-line"></span></div>
       </div>
-      <div class="login-bottom"><span class="bottom-line"></span><span>POWERED BY CUBIX SOFTWARE SOLUTIONS</span><span
-          class="bottom-line"></span></div>
     </section>
   </div>
 
