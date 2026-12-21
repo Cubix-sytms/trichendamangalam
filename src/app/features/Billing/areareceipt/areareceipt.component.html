@@ -28,9 +28,9 @@
 
       <form [formGroup]="form" autocomplete="off">
 
-        <div class="table-scroll" role="region" aria-label="Vazhipad booking details" tabindex="0">
+        <div class="table-header-fixed">
 
-          <table class="booking-table">
+          <table class="booking-table booking-table-header">
 
             <colgroup>
 
@@ -79,6 +79,36 @@
               </tr>
 
             </thead>
+
+          </table>
+
+        </div>
+
+        <div class="table-scroll" role="region" aria-label="Vazhipad booking details" tabindex="0">
+
+          <table class="booking-table booking-table-body">
+
+            <colgroup>
+
+              <col style="width: 18%" />
+
+              <col style="width: 17%" />
+
+              <col style="width: 10%" />
+
+              <col style="width: 12%" />
+
+              <col style="width: 6%" />
+
+              <col style="width: 7%" />
+
+              <col style="width: 14%" />
+
+              <col style="width: 8%" />
+
+              <col style="width: 8%" />
+
+            </colgroup>
 
             <tbody formArrayName="vazhipadinfo">
 
@@ -451,15 +481,15 @@
             </tbody>
 
           </table>
-          <div class="clear-button-1">
-            <button type="button" class="clear-button" (click)="clearAll()">
 
-              <mat-icon>delete_sweep</mat-icon> Clear all
+        </div>
 
-            </button>
-          </div>
+        <div class="clear-button-1">
+          <button type="button" class="clear-button" (click)="clearAll()">
 
+            <mat-icon>delete_sweep</mat-icon> Clear all
 
+          </button>
         </div>
 
         <!-- <footer class="booking-footer">
