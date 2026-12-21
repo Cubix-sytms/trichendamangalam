@@ -1720,305 +1720,19 @@ th {
 
 }
 
-/* =========================================================
-
-   FINAL REQUEST: VERTICAL BILLING SCROLL + CLEAN FOOTER
-
-   Existing columns, fields, autocomplete, and handlers unchanged.
-
-   \========================================================= */
-
-/* Do not lock the booking page to a parent height. */
-
-:host,
-
-.vazhipad-page,
-
-.booking-shell,
-
-.booking-content,
-
-.booking-content form {
-
-  min-height: 0;
-
-}
-
-.vazhipad-page {
-
-  height: auto;
-
-  min-height: 0;
-
-}
-
-/* Rows scroll inside the grid; sticky headings stay in place. */
-
-.table-scroll {
-
-  display: block;
-
-  position: relative;
-
-  width: 100%;
-
-  max-height: max(240px, calc(100vh - 235px));
-
-  max-height: max(240px, calc(100dvh - 235px));
-
-  overflow-y: auto !important;
-
-  overflow-x: hidden !important;
-
-  overscroll-behavior-y: contain;
-
-  -webkit-overflow-scrolling: touch;
-
-  padding-bottom: 12px;
-
-  scrollbar-width: thin;
-
-  scrollbar-color: #9bb5d5 transparent;
-
-}
-
-.booking-table thead {
-
-  position: sticky;
-
-  top: 0;
-
-  z-index: 5;
-
-}
-
-.booking-table thead th {
-
-  position: sticky;
-
-  top: 0;
-
-  z-index: 5;
-
-}
-
-/* Remove the empty line/spacing under the Clear all area. */
-
-.booking-footer {
-
-  margin: 0 !important;
-
-  padding: 8px 12px 0 !important;
-
-  justify-content: flex-end;
-
-  border: 0 !important;
-
-  border-top: none !important;
-
-  border-bottom: none !important;
-
-  box-shadow: none !important;
-
-  background: transparent !important;
-
-  min-height: 0;
-
-}
-
-.booking-footer::before,
-
-.booking-footer::after {
-
-  content: none !important;
-
-}
-
-@media (max-width: 900px) {
-
-  .table-scroll {
-
-    max-height: max(240px, calc(100dvh - 195px));
-
-  }
-
-}
-
-@media (max-width: 480px) {
-
-  .table-scroll {
-
-    max-height: max(220px, calc(100dvh - 175px));
-
-  }
-
-}
-
-/* ============================================================
-
-   BILLING ROWS: ALWAYS-AVAILABLE VERTICAL SCROLL
-
-   Visual/layout changes only. No Angular handlers modified.
-
-   Reserve room for the main app header and 100px billing footer.
-
-   ============================================================ */
-
-:host,
-
-.vazhipad-page,
-
-.booking-shell,
-
-.booking-content,
-
-.booking-content form {
-
-  min-height: 0 !important;
-
-  min-width: 0;
-
-}
-
-/* The table wrapper, not the entire page, scrolls. */
-
-.table-scroll {
-
-  display: block !important;
-
-  position: relative;
-
-  width: 100%;
-
-  height: calc(100vh - 250px) !important;
-
-  height: calc(100dvh - 250px) !important;
-
-  min-height: 160px;
-
-  max-height: none !important;
-
-  overflow-y: scroll !important;
-
-  overflow-x: hidden !important;
-
-  overscroll-behavior-y: contain;
-
-  -webkit-overflow-scrolling: touch;
-
-  scrollbar-width: thin;
-
-  scrollbar-color: #93accd #eff4fb;
-
-  padding-bottom: 18px;
-
-}
-
-/* Headings remain visible as new billing rows are entered. */
-
-.booking-table thead,
-
-.booking-table thead th {
-
-  position: sticky;
-
-  top: 0;
-
-  z-index: 5;
-
-}
-
-.booking-table {
-
-  width: 100% !important;
-
-  min-width: 0 !important;
-
-}
-
-.table-scroll::-webkit-scrollbar {
-  width: 9px;
-}
-
-.table-scroll::-webkit-scrollbar-track {
-  background: #eff4fb;
-}
-
-.table-scroll::-webkit-scrollbar-thumb {
-
-  background: #93accd;
-
-  border: 2px solid #eff4fb;
-
-  border-radius: 10px;
-
-}
-
-.table-scroll::-webkit-scrollbar-thumb:hover {
-  background: #688ebc;
-}
-
-/* Clear All stays outside the scrolling table with no divider line. */
-
-.booking-footer {
-
-  margin: 0 !important;
-
-  /* padding: 8px 12px 0 !important; */
-
-  justify-content: flex-end;
-
-  border: 0 !important;
-
-  box-shadow: none !important;
-
-  background: transparent !important;
-
-}
-
-.booking-footer::before,
-
-.booking-footer::after {
-  content: none !important;
-}
-
-@media (max-width: 900px) {
-
-  .table-scroll {
-
-    height: calc(100vh - 225px) !important;
-
-    height: calc(100dvh - 225px) !important;
-
-  }
-
-}
-
-@media (max-width: 480px) {
-
-  .table-scroll {
-
-    height: calc(100vh - 205px) !important;
-
-    height: calc(100dvh - 205px) !important;
-
-  }
-
-}
-
-
 /* ===========================================================
-   FINAL: FILL AVAILABLE BILLING SPACE WITH FIXED CLEAR ALL
-   Header and 100px global payment footer remain unaffected.
-   Only the booking row region scrolls.
+   TWO-CONTAINER FLEX LAYOUT: ONLY THE RECEIPT TABLE SCROLLS
+   Header and fixedbottom live outside in their own containers;
+   app-areareceipt fills the remaining space cleanly.
    =========================================================== */
 :host {
-  display: block !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
   width: 100%;
+  height: auto !important;
   min-width: 0;
-  height: calc(100vh - 205px) !important;
-  height: calc(100dvh - 205px) !important;
-  min-height: 160px;
+  min-height: 0 !important;
   overflow: hidden !important;
 }
 
@@ -2028,96 +1742,90 @@ th {
 .booking-content form {
   display: flex !important;
   flex-direction: column !important;
-  /* flex: 1 1 auto; */
-  min-height: 60vh !important;
+  flex: 1 1 0 !important;
   height: auto !important;
-  max-height: 65vh !important;
+  min-height: 0 !important;
+  max-height: none !important;
   min-width: 0 !important;
   overflow: hidden !important;
-  /* background-color: #15996e; */
+}
+
+.vazhipad-page {
+  background: #fff !important;
+}
+
+.table-header-fixed {
+  flex: 0 0 auto;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
 }
 
 .table-scroll {
   display: block !important;
+  position: relative;
   flex: 1 1 0 !important;
+  width: 100%;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
-  padding-bottom: 100px;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 8px;
+  scroll-padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #93accd #eff4fb;
+  padding-bottom: 4px;
 }
 
-.booking-table thead th {
-  position: sticky !important;
-  top: 0;
-  z-index: 6;
+.table-scroll::-webkit-scrollbar {
+  width: 6px;
 }
 
-.booking-footer {
-  display: flex !important;
-  position: relative !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  flex: 0 0 52px !important;
-  min-height: 52px !important;
-  height: 52px !important;
-  width: 100%;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  margin: 0 !important;
-  padding: 5px 14px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  z-index: 2;
+.table-scroll::-webkit-scrollbar-track {
+  background: #eff4fb;
 }
 
-.booking-footer .clear-button {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  visibility: visible !important;
-  opacity: 1 !important;
-  flex: 0 0 auto;
-  height: 36px;
-  white-space: nowrap;
-  /* margin-bottom: 150px; */
-  padding: 0px;
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #93accd;
+  border: 1px solid #eff4fb;
+  border-radius: 10px;
 }
 
-/* Keep compact horizontal layout and existing floating inputs. */
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #688ebc;
+}
+
 .booking-table {
   width: 100% !important;
   min-width: 0 !important;
+  box-shadow: none !important;
 }
 
-@media (max-width: 900px) {
-  :host {
-    height: calc(100dvh - 195px) !important;
-  }
+.booking-table-header {
+  border-radius: 10px 10px 0 0 !important;
+  overflow: hidden !important;
 }
 
-@media (max-width: 480px) {
-  :host {
-    height: calc(100dvh - 185px) !important;
-  }
+.booking-table-header th:first-child {
+  padding-left: 12px;
+}
 
-  .booking-footer {
-    flex-basis: 50px !important;
-    min-height: 50px !important;
-    height: 50px !important;
-  }
+.booking-table-body {
+  border-radius: 0 !important;
+  overflow: visible !important;
 }
 
 .clear-button-1 {
+  flex: 0 0 auto;
   width: 100%;
   height: auto;
   border: none;
+  background: #fff;
   display: flex;
   align-items: center;
-  justify-content: end;
+  justify-content: flex-end;
+  padding: 2px 12px 4px;
 }
