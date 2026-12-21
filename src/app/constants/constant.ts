@@ -13,8 +13,8 @@ export const Constant = {
   //  BASE_URL: 'https://sv.kshethrasuvidham.com/apis/api/KshetramAPI/',
   // BASE_URL: 'http://192.168.29.177/api/KshetramAPI/',
   // BASE_URL: 'http://192.168.0.48:82/api/KshetramAPI/',
-  BASE_URL: 'https://webdemo.kshethrasuvidham.com/apis/api/KshetramAPI/',
-  // BASE_URL: 'https://trichendamangalam.kshethrasuvidham.com/apis/api/KshetramAPI/',
+  // BASE_URL: 'https://webdemo.kshethrasuvidham.com/apis/api/KshetramAPI/',
+  BASE_URL: 'https://trichendamangalam.kshethrasuvidham.com/apis/api/KshetramAPI/',
 
   METHODS: {
     GET_MASTER: 'ViewMasters',
