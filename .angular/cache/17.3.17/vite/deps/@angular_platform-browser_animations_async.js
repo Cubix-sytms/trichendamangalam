@@ -19,8 +19,8 @@ import {
   ɵɵdefineInjectable,
   ɵɵinvalidFactory
 } from "./chunk-NIR7YTS7.js";
-import "./chunk-LFVCTHGI.js";
 import "./chunk-4RMHXXWK.js";
+import "./chunk-LFVCTHGI.js";
 import "./chunk-AJN3JCM6.js";
 import "./chunk-S35DAJRX.js";
 
@@ -50,7 +50,7 @@ var AsyncAnimationRendererFactory = class _AsyncAnimationRendererFactory {
    * @internal
    */
   loadImpl() {
-    const moduleImpl = this.moduleImpl ?? import("./browser-HZEUX3B3.js");
+    const moduleImpl = this.moduleImpl ?? import("./browser-NPPTNKT5.js");
     return moduleImpl.catch((e) => {
       throw new RuntimeError(5300, (typeof ngDevMode === "undefined" || ngDevMode) && "Async loading for animations package was enabled, but loading failed. Angular falls back to using regular rendering. No animations will be displayed and their styles won't be applied.");
     }).then(({
