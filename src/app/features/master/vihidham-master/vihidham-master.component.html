@@ -1,0 +1,146 @@
+<app-header></app-header>
+<app-spinner *ngIf="loading"></app-spinner>
+<div class="vm-page">
+  <header class="vm-titlebar">
+    <div class="vm-title-left"><a class="vm-back" (click)="gotoDashBoard()"
+        aria-label="Back to dashboard"><mat-icon>arrow_back</mat-icon></a><span
+        class="vm-title-symbol"><mat-icon>auto_awesome</mat-icon></span>
+      <div>
+        <h1>Vihidham Master</h1>
+        <p>{{ templeName }}</p>
+      </div>
+    </div><span class="vm-header-note">Temple Management System</span>
+  </header>
+  <main class="vm-workspace">
+    <div class="vm-layout">
+      <section class="vm-panel vm-editor">
+        <div class="vm-panel-title"><mat-icon>edit_note</mat-icon><span>Vihidham Master Details</span></div>
+        <div class="vm-panel-body">
+          <h1 style="font-weight:500;">Vihidham Master</h1>
+          <form [formGroup]="vihidhamMasterForm">
+            <table class="table">
+              <tr>
+                <!-- <td> Code<input type="text" [readOnly]="updateFlag" formControlName="vazhipad_code"  class="form-control sps" placeholder="Enter vazhipad Code"> </td> -->
+                <td></td>
+                <!-- <td> SI No<input type="text"  class="form-control sps" > </td> -->
+              </tr>
+
+              <tr>
+                <!-- <td colspan="3"> Vazhipad Name<input readonly formControlName="vazhipad_name" type="text" class="form-control" placeholder="vazhipad Name"> </td> -->
+                <td>
+                  Vazhipad Name:
+                  <select name="" id="" formControlName="vazhipad_name" class="form-control" style="width:100%">
+                    <option value="" [disabled]="updateFlag">Select Vazhipad</option>
+                    <option *ngFor="let item of Vmaster" [disabled]="updateFlag" [value]="item.VM_Id">{{item.VM_Name}}
+                    </option>
+                  </select>
+                </td>
+
+              </tr>
+
+
+              <!-- <tr>
+                        <td colspan="3"> vazhipad Rate
+                         
+                          
+                          <input readonly formControlName="vazhipad_rate" type="text" class="form-control" placeholder="Vazhipad Rate"> </td>
+
+                          
+                           <input  type="text" class="form-control" placeholder="Enter Name"> </td> -->
+              <!-- </tr>  -->
+              <tr>
+                <td colspan="3"> Vihidham Type
+
+                  <select name="" id="" formControlName="vihidham_type" class="form-control" style="width:100%">
+                    <option value="" [disabled]="updateFlag">select type </option>
+                    <option *ngFor="let type of filteredCmaster" [disabled]="updateFlag" [value]="type.VC_ID">
+                      {{type.VC_Name}}</option>
+                  </select>
+
+              </tr>
+
+              <tr>
+                <td colspan="3"> Vihidham Rate<input [readOnly]="updateFlag" formControlName="vihidham_rate" type="text"
+                    class="form-control" placeholder="Enter vihidham"> </td>
+              </tr>
+              <tr>
+                <td>From date <input [readOnly]="updateFlag" type="date" formControlName="FromDate"
+                    class="form-control"></td>
+                <td>To date <input type="date" formControlName="ToDate" class="form-control"> </td>
+                <td></td>
+              </tr>
+
+              <tr>
+                <td colspan="3">
+
+
+                </td>
+              </tr>
+            </table>
+          </form>
+        </div>
+      </section>
+      <section class="vm-panel vm-list-panel">
+        <div class="vm-panel-title"><mat-icon>list_alt</mat-icon><span>Vihidham Master List</span></div>
+        <div class="vm-list-area">
+          <div style="display:flex;" class="search-container mt-3 vm-search-container">
+            <input type="text" class="form-control sps search-input" (input)="onSearch()"
+              placeholder="Search by Vihidham type" style="width:36%;" [(ngModel)]="searchQuery">
+            <!-- <button class="btn btn-primary" (click)="onSearch(searchQuery)">Search</button> -->
+            <mat-icon class="search-icon" (click)="onSearch()">search</mat-icon>
+            <button (click)="gotoVihidhamPrintPage()" class="btn btn-primary" style="margin-left: 320px;">Vihidham
+              List</button>
+          </div>
+          <div class="fixitems prathishta">
+            <table class="table">
+              <thead style="border-bottom: 2px solid #223d61;">
+                <tr>
+                  <th style="text-align:left;">VAZHIPAD</th>
+                  <th>VIHIDHAM TYPE</th>
+                  <th>RATE</th>
+                  <th>FROM DATE</th>
+                  <th>TO DATE</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody *ngIf="!showNoRecordsMessage &&vihidhamMaster && vihidhamMaster.length > 0">
+                <tr *ngFor="let data of filteredVihidhamMaster">
+                  <!-- <td style="background-color: #87b6f3;"><input type="Checkbox" style="vertical-align: middle;width:12px;" checked></td> -->
+                  <td style="text-align:left;">{{getVazhipadNameById(data.VazhId)}}</td>
+                  <td style="text-align:left;">{{data.VC_Name}}</td>
+                  <td>{{data.Rate}}</td>
+                  <td>{{data.FDate | date:'dd-MM-yyyy' }}</td>
+                  <td>{{data.ToDate | date:'dd-MM-yyyy' }}</td>
+
+                  <td>
+                    <mat-icon title="Edit" class="small" style="vertical-align: middle;"
+                      (click)="onEdit(data)">edit</mat-icon>
+                    <mat-icon title="Delete" class="small" style="vertical-align: middle;"
+                      (click)="onDeleteCheck(data)">delete</mat-icon>
+                  </td>
+
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr *ngIf="!vihidhamMaster || vihidhamMaster.length === 0 || showNoRecordsMessage">
+                  <td colspan="5">
+                    <div style="width: 100%;" class="mt-3">
+                      <h4 class="text-center">No Records found</h4>
+                    </div>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="vm-footer">
+    <div class="vm-footer-right"><button type="button" class="vm-cancel-btn"
+        (click)="onReset()"><mat-icon>close</mat-icon> Cancel</button><button type="button" class="vm-save-btn"
+        *ngIf="!updateFlag" (click)="onSubmit(vihidhamMasterForm.value)"><mat-icon>save</mat-icon> Save</button><button
+        type="button" class="vm-save-btn" *ngIf="updateFlag"
+        (click)="onUpdate(vihidhamMasterForm.value)"><mat-icon>check</mat-icon> Update</button></div>
+  </footer>
+</div>

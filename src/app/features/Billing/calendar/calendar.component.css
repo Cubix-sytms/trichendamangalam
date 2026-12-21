@@ -1,0 +1,285 @@
+:host {
+  display: block;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.calendar-modal-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px 22px 24px 22px;
+  box-shadow: 0 16px 45px rgba(12, 74, 141, 0.22);
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  border: 1px solid #d8e6f8;
+}
+
+/* Floating Circular Close Button */
+.calendar-close-btn {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #1565c0;
+  color: #1565c0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(12, 74, 141, 0.28);
+  z-index: 1000;
+  padding: 0;
+  outline: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.calendar-close-btn:hover {
+  background-color: #e3f2fd;
+  color: #0c4a8d;
+  border-color: #0c4a8d;
+  transform: scale(1.1);
+}
+
+.close-x {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 700;
+  display: block;
+  transform: translateY(-1px);
+}
+
+/* Top Header Bar */
+.calendar-header-bar {
+  background: linear-gradient(135deg, #0c4a8d 0%, #1565c0 50%, #0288d1 100%);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff;
+  box-sizing: border-box;
+  box-shadow: 0 3px 10px rgba(12, 74, 141, 0.22);
+}
+
+.cal-nav-btn {
+  background: #ffffff;
+  color: #0c4a8d;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 15px;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  transition: background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+}
+
+.cal-nav-btn:hover {
+  background: #f0f7ff;
+  color: #083363;
+  transform: translateY(-1px);
+}
+
+.cal-nav-btn:active {
+  transform: translateY(0);
+}
+
+.cal-nav-btn i {
+  font-size: 11px;
+}
+
+.cal-month-title {
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+  flex: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* Subheader Breadcrumb */
+.calendar-subheader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 14px 2px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pooja-date-label {
+  color: #1e3a5f;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.subheader-arrow {
+  color: #0288d1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vazhipad-title {
+  color: #0c4a8d;
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: "Anek Malayalam", sans-serif;
+}
+
+/* Calendar Grid Table */
+.calendar-grid-wrapper {
+  width: 100%;
+  overflow: visible;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(12, 74, 141, 0.08);
+}
+
+.calendar-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  box-sizing: border-box;
+}
+
+/* Weekday Row with Matching Gradient Header */
+.weekday-row {
+  background: linear-gradient(135deg, #0c4a8d 0%, #1565c0 50%, #0288d1 100%);
+}
+
+.weekday-row th {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  padding: 10px 0;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-family: inherit;
+}
+
+.weekday-row th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.weekday-row th:last-child {
+  border-top-right-radius: 8px;
+  border-right: none;
+}
+
+/* Day Cells with Harmonious Matching Blue Border */
+.calendar-day-cell {
+  height: 52px;
+  border: 1.5px solid #1e6ac4;
+  text-align: center;
+  vertical-align: middle;
+  position: relative;
+  background: #ffffff;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.calendar-day-cell.has-day {
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.calendar-day-cell.has-day:hover {
+  background-color: #e3f2fd !important;
+}
+
+.calendar-day-cell.empty-cell {
+  cursor: default;
+  background: #fafcff;
+}
+
+.calendar-day-cell.day-disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  background: #f1f5f9;
+}
+
+/* Outer Bottom Border Radius for Last Row */
+.calendar-week-row:last-child .calendar-day-cell:first-child {
+  border-bottom-left-radius: 8px;
+}
+
+.calendar-week-row:last-child .calendar-day-cell:last-child {
+  border-bottom-right-radius: 8px;
+}
+
+.day-number {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a2540;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.calendar-day-cell.has-day:hover .day-number {
+  color: #0c4a8d;
+}
+
+.blank-day {
+  width: 100%;
+  height: 100%;
+}
+
+/* Tooltip on Hover */
+.hover-box {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0c4a8d;
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(12, 74, 141, 0.35);
+  animation: fadeIn 0.15s ease-out forwards;
+}
+
+.hover-box::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: #0c4a8d transparent transparent transparent;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

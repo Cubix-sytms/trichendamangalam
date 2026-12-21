@@ -1,0 +1,165 @@
+<app-header></app-header>
+<main class="cave-page">
+  <div class="cave-container">
+    <header class="module-header">
+      <div class="module-heading">
+        <div class="eyebrow">COUNTER OPERATIONS / MISCELLANEOUS BILLING</div>
+        <div class="module-title-row">
+          <button type="button" class="cave-back-btn" (click)="close()" aria-label="Back to dashboard"
+            title="Back to dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" width="18" height="18">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1 id="cave-title">Cave Entry</h1>
+        </div>
+        <p>Manage cave entry tickets, collections and bill records.</p>
+      </div>
+      <button type="button" class="cave-close-badge-btn" (click)="close()" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" width="16" height="16">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Close</span>
+      </button>
+    </header>
+
+    <div class="cave-main-card">
+      <!-- Left Column: Details (col-6) -->
+      <div class="cave-details-col">
+        <form class="entry-form" [formGroup]="form" (ngSubmit)="save()">
+          <!-- Section 01: Bill Information -->
+          <div class="section-heading">
+            <span class="section-number">01</span>
+            <span class="section-title">Bill Information</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="caveBillNo">Bill No.</label>
+              <input id="caveBillNo" class="form-control bill-no-input" formControlName="billNo" readonly />
+            </div>
+            <div class="field">
+              <label for="caveDate">Entry Date</label>
+              <input id="caveDate" class="form-control" type="date" formControlName="entryDate" />
+            </div>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- Section 02: Entry Details -->
+          <div class="section-heading">
+            <span class="section-number">02</span>
+            <span class="section-title">Entry Details</span>
+          </div>
+
+          <div class="group-label">Number of Persons</div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="caveCount1">Count </label>
+              <input id="caveCount1" class="form-control" type="number" min="0" step="1" formControlName="count1" />
+              <input type="hidden" formControlName="count2" />
+            </div>
+            <div class="field">
+              <label for="caveAmount">Amount (₹)</label>
+              <div class="money-input">
+                <span class="currency-symbol">₹</span>
+                <input id="caveAmount" class="form-control amount-input" type="number" min="0" step="0.01"
+                  formControlName="amount" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- Section 03: Payment Type -->
+          <div class="section-heading">
+            <span class="section-number">03</span>
+            <span class="section-title">Payment Type</span>
+          </div>
+
+          <div class="payment-options" role="radiogroup" aria-label="Payment Type">
+            <label class="payment-option" [class.selected]="form.controls.paymentType.value === 'Cash'">
+              <input type="radio" formControlName="paymentType" value="Cash" />
+              <span class="radio-dot"></span>
+              <span class="option-label">Cash</span>
+            </label>
+            <label class="payment-option" [class.selected]="form.controls.paymentType.value === 'UPI'">
+              <input type="radio" formControlName="paymentType" value="UPI" />
+              <span class="radio-dot"></span>
+              <span class="option-label">UPI</span>
+            </label>
+            <label class="payment-option" [class.selected]="form.controls.paymentType.value === 'VIP'">
+              <input type="radio" formControlName="paymentType" value="VIP" />
+              <span class="radio-dot"></span>
+              <span class="option-label">VIP</span>
+            </label>
+          </div>
+
+          <!-- VIP Name Input (shown when VIP is selected) -->
+          <div class="vip-name-field" *ngIf="form.controls.paymentType.value === 'VIP'">
+            <label for="caveVipName">VIP Name <span class="required-star">*</span></label>
+            <input id="caveVipName" class="form-control" type="text" formControlName="vipName"
+              placeholder="Enter VIP Name" autocomplete="off" />
+          </div>
+
+          <div *ngIf="message" class="status-message" [class.success]="messageType === 'success'"
+            [class.error]="messageType === 'error'" role="status">
+            {{ message }}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-bar">
+            <button type="submit" class="action primary"><span aria-hidden="true">💾</span> {{ isEditing ? 'Update' :
+              'Save' }}</button>
+            <button type="button" class="action" (click)="clear()"><span aria-hidden="true">↺</span> Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Image Container (col-6) -->
+      <div class="cave-image-col">
+        <div class="cave-image-wrapper">
+          <img src="assets/images/caveimage.avif" alt="Cave Entry" class="cave-hero-img" (error)="onImageError()"
+            [class.is-hidden]="!imageLoaded" />
+          <div class="cave-image-fallback" *ngIf="!imageLoaded">
+            <div class="cave-fallback-art">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round" width="46" height="46">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+            <div class="cave-fallback-info">
+              <h3>Cave Entry Billing</h3>
+              <p>Image path: <code>assets/images/caveimage.avif</code></p>
+            </div>
+            <span class="cave-badge-pill">Temple Artwork Container</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lookup Card: Find Existing Bill -->
+    <aside class="lookup-card">
+      <div>
+        <h2>Find Existing Bill</h2>
+        <p>Search a previous bill number to view, edit or delete.</p>
+      </div>
+      <div class="lookup-input">
+        <label for="caveSearchBill">Search by Bill No.</label>
+        <div class="lookup-controls">
+          <input id="caveSearchBill" type="text" inputmode="numeric" [(ngModel)]="searchBillNo"
+            [ngModelOptions]="{standalone: true}" (keyup.enter)="search()" placeholder="Enter bill number" />
+          <button type="button" (click)="search()">Find Bill</button>
+        </div>
+        <div class="last-bill">Last Bill No. <strong>{{ lastBillNo }}</strong></div>
+      </div>
+    </aside>
+
+    <p class="demo-disclaimer">Demo storage: Bills are saved in this browser only. Connect your server API before using
+      this in production or across billing counters.</p>
+  </div>
+</main>

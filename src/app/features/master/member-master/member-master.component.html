@@ -1,0 +1,279 @@
+<app-header></app-header>
+<app-spinner *ngIf="loading"></app-spinner>
+
+<div class="vm-page">
+  <header class="vm-titlebar">
+    <div class="vm-title-left">
+      <a class="vm-back" (click)="gotoDashBoard()" aria-label="Back to dashboard">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      <span class="vm-title-symbol"><mat-icon>auto_awesome</mat-icon></span>
+      <div>
+        <h1>Devotee Master</h1>
+        <p>{{ templeName }}</p>
+      </div>
+    </div>
+    <span class="vm-header-note">Temple Management System</span>
+  </header>
+
+  <main class="vm-workspace">
+    <div class="vm-layout">
+      <!-- LEFT PANEL: DEVOTEE FORM -->
+      <section class="vm-panel vm-editor">
+        <div class="vm-panel-title">
+          <mat-icon>edit_note</mat-icon>
+          <span>Devotee Master Details</span>
+        </div>
+        <div class="vm-panel-body">
+          <form [formGroup]="memeberForm" (keydown.enter)="$event.preventDefault()">
+            <div class="devotee-form-grid">
+              <!-- PRIMARY DEVOTEE DETAILS -->
+              <div class="devotee-primary-col">
+                <div class="section-badge">
+                  <mat-icon>person</mat-icon>
+                  <span>Primary Information</span>
+                </div>
+
+                <div class="form-group-item">
+                  <label class="form-label">Devotee Type <span class="text-danger">*</span></label>
+                  <select class="form-control" formControlName="devoteeType">
+                    <option value="">Select Type</option>
+                    <option value="devotee">Devotee</option>
+                    <option value="member">Member</option>
+                  </select>
+                  <div *ngIf="memeberForm.get('devoteeType')?.touched && memeberForm.get('devoteeType')?.invalid" class="text-danger">
+                    Devotee type is required
+                  </div>
+                </div>
+
+                <div class="form-group-item">
+                  <label class="form-label">Name <span class="text-danger">*</span></label>
+                  <div class="mm-input-wrapper">
+                    <input formControlName="name" type="text" class="form-control" placeholder="Enter Name"
+                      [appNameTransliteration]="nameEntryLanguage" autocomplete="off" />
+                    <select class="name-language-select" [value]="nameEntryLanguage"
+                      (change)="nameEntryLanguage = $any($event.target).value"
+                      aria-label="Name input language" title="Name input language">
+                      <option value="ml">ML</option>
+                      <option value="hi">HI</option>
+                      <option value="en">EN</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group-item">
+                  <label class="form-label">Gothram</label>
+                  <input formControlName="Gothram" type="text" class="form-control" placeholder="Enter Gothram" />
+                </div>
+
+                <div class="form-group-item">
+                  <label class="form-label">Mobile <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="mobile" class="form-control" placeholder="Enter Mobile" />
+                  <div *ngIf="memeberForm.get('mobile')?.invalid && memeberForm.get('mobile')?.touched" class="text-danger">
+                    <span *ngIf="memeberForm.get('mobile')?.errors?.['required']">Mobile number is required</span>
+                    <span *ngIf="memeberForm.get('mobile')?.errors?.['pattern']">Enter a valid 10-digit number</span>
+                  </div>
+                </div>
+
+                <div class="form-group-item">
+                  <label class="form-label">Email</label>
+                  <input type="email" formControlName="email" class="form-control" placeholder="Enter Email" />
+                </div>
+
+                <div class="form-group-item">
+                  <label class="form-label">Address <span class="text-danger">*</span></label>
+                  <input formControlName="address1" type="text" class="form-control" placeholder="Enter Address" />
+                </div>
+
+                <!-- ENDOWMENT SECTION -->
+                <div class="endowment-box">
+                  <label class="endowment-check-label">
+                    <input type="checkbox" formControlName="endowment" (change)="onEndowmentChange()" />
+                    <span>Endowment</span>
+                  </label>
+
+                  <div *ngIf="memeberForm.get('endowment')?.value" class="endowment-fields">
+                    <div class="form-group-item">
+                      <label class="form-label">Amount <span class="text-danger">*</span></label>
+                      <input type="text" placeholder="Enter Amount" formControlName="Amount" class="form-control" />
+                    </div>
+
+                    <div class="form-group-item">
+                      <label class="form-label">Vazhipad <span class="text-danger">*</span></label>
+                      <select class="form-control" formControlName="VazhId">
+                        <option value="">Select Vazhipad</option>
+                        <option *ngFor="let vazhipad of vmActivelist" [value]="vazhipad.VM_Id">
+                          {{ vazhipad.VM_Name }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RELATIVES / FAMILY MEMBERS -->
+              <div class="devotee-relatives-col">
+                <div class="relatives-card">
+                  <div class="relatives-card-header">
+                    <div class="section-badge">
+                      <mat-icon>family_restroom</mat-icon>
+                      <span>Family / Relative Members</span>
+                    </div>
+                    <button type="button" class="btn-add-member" (click)="addRelativeDetails()">
+                      <mat-icon>add</mat-icon> Add Member
+                    </button>
+                  </div>
+
+                  <div class="relatives-table-wrapper" formArrayName="relativesDetails">
+                    <table class="relatives-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 34px;" class="code_center">#</th>
+                          <th>NAME</th>
+                          <th>STAR</th>
+                          <th style="width: 40px;" class="code_center"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let devotee of relativesDetails.controls; let i = index" [formGroupName]="i">
+                          <td class="code_center text-muted">{{ i + 1 }}</td>
+                          <td>
+                            <div class="mm-relative-wrapper">
+                              <input formControlName="Name" type="text" class="form-control relative-input" placeholder="Enter Name"
+                                [appNameTransliteration]="relativeNameEntryLanguage" autocomplete="off" />
+                              <select class="name-language-select relative-lang-select" [value]="relativeNameEntryLanguage"
+                                (change)="relativeNameEntryLanguage = $any($event.target).value"
+                                aria-label="Relative Name input language" title="Relative Name input language">
+                                <option value="ml">ML</option>
+                                <option value="hi">HI</option>
+                                <option value="en">EN</option>
+                              </select>
+                            </div>
+                          </td>
+                          <td>
+                            <select class="form-control relative-select" formControlName="Star">
+                              <option value="">Select Star</option>
+                              <ng-container *ngIf="lang == 'en'">
+                                <option *ngFor="let nakshtra of nakshatham" [value]="nakshtra.id">
+                                  {{ nakshtra.SM_NameEng }}
+                                </option>
+                              </ng-container>
+                              <ng-container *ngIf="lang == 'ml'">
+                                <option *ngFor="let nakshtra of nakshatham" [value]="nakshtra.id">
+                                  {{ nakshtra.SM_Name }}
+                                </option>
+                              </ng-container>
+                            </select>
+                          </td>
+                          <td class="code_center">
+                            <button type="button" class="btn-icon-delete" (click)="removeDevotee(i)" title="Remove Member">
+                              <mat-icon>delete</mat-icon>
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: DEVOTEE LIST -->
+      <section class="vm-panel vm-list-panel">
+        <div class="vm-panel-title">
+          <mat-icon>list_alt</mat-icon>
+          <span>Devotee Master List</span>
+        </div>
+        <div class="vm-list-area">
+          <div class="vm-search-container">
+            <div class="vm-search-box">
+              <mat-icon class="search-icon" (click)="onSearch()">search</mat-icon>
+              <input
+                type="text"
+                class="form-control search-input"
+                (input)="onSearch()"
+                placeholder="Search by Mob or Name"
+                [(ngModel)]="searchQuery"
+              />
+            </div>
+            <div class="vm-search-actions">
+              <button type="button" class="vm-action-btn" (click)="printEndowmentlist()">
+                <mat-icon>receipt_long</mat-icon> Endowment list
+              </button>
+              <button type="button" class="vm-action-btn" (click)="printMemberslist()">
+                <mat-icon>people</mat-icon> Members list
+              </button>
+            </div>
+          </div>
+
+          <div class="vm-table-scroll">
+            <table class="table">
+              <thead style="border-bottom: 2px solid #223d61;">
+                <tr>
+                  <th class="code_center">SINO</th>
+                  <th class="code_center">MEMBER ID</th>
+                  <th>NAME</th>
+                  <th>MOBILE</th>
+                  <th style="width: 70px;"></th>
+                </tr>
+              </thead>
+              <tbody *ngIf="filteredPmaster && filteredPmaster.length > 0">
+                <tr *ngFor="let member of filteredPmaster; let i = index">
+                  <td class="code_center">{{ i + 1 }}</td>
+                  <td class="code_center">{{ member.MID }}</td>
+                  <td style="text-align: left;">{{ member.Name }}</td>
+                  <td>{{ member.mobile }}</td>
+                  <td>
+                    <mat-icon
+                      title="Edit"
+                      class="small"
+                      style="vertical-align: middle;"
+                      (click)="onEdit(member)"
+                      >edit</mat-icon
+                    >
+                    <button
+                      type="button"
+                      class="btn-row-action btn-row-delete"
+                      [disabled]="isDeleteDisabled(member)"
+                      [title]="isDeleteDisabled(member) ? 'Deletion not allowed (bill already generated)' : 'Delete'"
+                      [attr.aria-label]="isDeleteDisabled(member) ? 'Delete disabled because bill exists' : 'Delete'"
+                      (click)="onDeleteCheck(member)"
+                    >
+                      <mat-icon class="small" style="vertical-align: middle;">delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot *ngIf="!filteredPmaster || filteredPmaster.length === 0">
+                <tr>
+                  <td colspan="5">
+                    <div style="width: 100%; padding: 24px 0;" class="text-center">
+                      <h4 class="text-muted">No Records found</h4>
+                    </div>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="vm-footer">
+    <div class="vm-footer-right">
+      <button type="button" class="vm-cancel-btn" (click)="resetForm()">
+        <mat-icon>close</mat-icon> Cancel
+      </button>
+      <button type="button" class="vm-save-btn" *ngIf="!this.editFlag" (click)="onSubmit(memeberForm.value)">
+        <mat-icon>save</mat-icon> Save
+      </button>
+      <button type="button" class="vm-save-btn" *ngIf="this.editFlag" (click)="onUpdate(memeberForm.value)">
+        <mat-icon>check</mat-icon> Update
+      </button>
+    </div>
+  </footer>
+</div>

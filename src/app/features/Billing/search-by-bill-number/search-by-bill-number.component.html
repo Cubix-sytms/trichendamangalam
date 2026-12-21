@@ -1,0 +1,726 @@
+<div class="sbb-dialog-shell">
+  <!-- 1. MODERN HEADER BANNER (Inspired by Screenshot 1 & 2) -->
+  <header class="sbb-header-banner">
+    <div class="sbb-header-left">
+      <div class="sbb-header-icon-box">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div class="sbb-header-title-block">
+        <div class="sbb-header-meta">
+          <span class="sbb-temple-tag">{{ templeName || 'AZHIMALA SIVA TEMPLE' }}</span>
+          <span class="sbb-counter-tag">Counter {{ CounterId }} &bull; {{ userName }}</span>
+        </div>
+        <h1 class="sbb-header-title">Bill Details &mdash; #{{ lastBillNo }}</h1>
+        <p class="sbb-header-subtitle">Counter Operations &amp; Receipt Review</p>
+      </div>
+    </div>
+
+    <div class="sbb-header-right">
+      <div class="sbb-status-badge" [ngClass]="TrnStatus === 'C' ? 'status-cancelled' : 'status-active'">
+        <span class="status-indicator-dot"></span>
+        <span class="status-label">{{ TrnStatus === 'S' ? 'Active / Success' : 'Cancelled' }}</span>
+      </div>
+      <button type="button" class="sbb-header-close-btn" [mat-dialog-close]="true" title="Close"
+        aria-label="Close dialog">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. METADATA & ACTIONS TOOLBAR -->
+  <div class="sbb-toolbar">
+    <div class="sbb-toolbar-meta">
+      <div class="sbb-meta-pill">
+        <mat-icon>calendar_today</mat-icon>
+        <span class="sbb-meta-label">Bill Date:</span>
+        <strong class="sbb-meta-val">{{ billDate }}</strong>
+      </div>
+      <div class="sbb-meta-pill" *ngIf="displayTrnsmode">
+        <mat-icon>payments</mat-icon>
+        <span class="sbb-meta-label">Payment Mode:</span>
+        <strong class="sbb-meta-val">{{ getTransactionType(displayTrnsmode) }}</strong>
+        <span class="sbb-unpaid-flag" *ngIf="displayTrnsmode === 'CR'">(Not Paid)</span>
+      </div>
+      <div class="sbb-meta-pill">
+        <mat-icon>layers</mat-icon>
+        <span class="sbb-meta-label">Total Items:</span>
+        <strong class="sbb-meta-val">{{ dataSource?.data?.length || 0 }}</strong>
+      </div>
+    </div>
+
+    <div class="sbb-toolbar-actions">
+      <button type="button" class="sbb-btn-tool sbb-btn-toggle" *ngIf="TrnStatus === 'S'"
+        (click)="deactivateVazhipad()">
+        <mat-icon>{{ activevazhipad === 'Y' ? 'pause_circle' : 'play_circle' }}</mat-icon>
+        <span>{{ activevazhipad == 'Y' ? 'Deactivate Vazhipad' : 'Activate Vazhipad' }}</span>
+      </button>
+
+      <button type="button" class="sbb-btn-tool sbb-btn-cancel" *ngIf="TrnStatus === 'S' && role != 'staff'"
+        (click)="cancellTheBill()">
+        <mat-icon>block</mat-icon>
+        <span>Cancel Bill</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. SCROLLABLE DIALOG CONTENT -->
+  <mat-dialog-content class="sbb-dialog-content">
+    <!-- TABLE CARD -->
+    <div class="sbb-card sbb-table-card">
+      <div class="sbb-card-header">
+        <div class="sbb-card-title-group">
+          <div class="sbb-card-icon-badge">
+            <mat-icon>menu_book</mat-icon>
+          </div>
+          <div>
+            <h2 class="sbb-card-title">Vazhipad &amp; Devotee Offerings</h2>
+            <p class="sbb-card-subtitle">Detailed breakdown of booked items and deity allocations</p>
+          </div>
+        </div>
+
+        <div class="sbb-total-pill">
+          <span class="sbb-total-lbl">{{ "Report Name.TOTAL" | translate }}:</span>
+          <span class="sbb-total-val">&#8377; {{ billTotalAmount || getTotalAmount() }}</span>
+        </div>
+      </div>
+
+      <div class="sbb-table-scroll">
+        <table mat-table [dataSource]="dataSource" class="sbb-table">
+          <!-- Prathista Column -->
+          <ng-container matColumnDef="Diety">
+            <th mat-header-cell *matHeaderCellDef class="col-diety">
+              {{ ("PRATHISTA" | translate) || 'പ്രതിഷ്ഠ' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-diety">
+              <span class="sbb-prathista-badge">{{ row.Prathista }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Vazhipad Column -->
+          <ng-container matColumnDef="Vazhipad">
+            <th mat-header-cell *matHeaderCellDef class="col-vazhipad">
+              {{ ("VAZHIPAD" | translate) || 'വഴിപാട്' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-vazhipad">
+              <strong class="sbb-vazhipad-name">{{ row.Vazhipad }}</strong>
+            </td>
+          </ng-container>
+
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th mat-header-cell *matHeaderCellDef class="col-name">
+              {{ ("NAME" | translate) || 'പേര്' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-name">
+              <div class="sbb-cell-names">
+                <input matInput [readonly]="true" [disabled]="true" class="sbb-cell-input" [ngModel]="row.Name"
+                  placeholder="Enter Name" />
+                <input matInput [readonly]="true" [disabled]="true" class="sbb-cell-input sbb-cell-subinput"
+                  [ngModel]="row.Name2" placeholder="Enter Name 2" *ngIf="row.Name2 && row.Name2.trim() !== ''" />
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Star Column -->
+          <ng-container matColumnDef="Star">
+            <th mat-header-cell *matHeaderCellDef class="col-star">
+              {{ ("STAR" | translate) || 'നക്ഷത്രം' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-star">
+              <div class="sbb-cell-stars-view">
+                <span class="sbb-star-tag" *ngIf="row.Star">{{ getStarbyId(row.Star) }}</span>
+                <span class="sbb-star-tag sbb-star-sub" *ngIf="row.Star2 && row.Star2 != '0'">{{
+                  getStarbyId(row.Star2) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Date Column -->
+          <ng-container matColumnDef="Date">
+            <th mat-header-cell *matHeaderCellDef class="col-date">
+              {{ ("DATE" | translate) || 'തീയതി' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-date">
+              <input matInput type="date" class="sbb-cell-date-input" [min]="minUpcomingDate"
+                [readonly]="!row.isEditing || !row.canEditDate"
+                [disabled]="!row.isEditing || !row.canEditDate"
+                [(ngModel)]="row.EvazDate" />
+            </td>
+          </ng-container>
+
+          <!-- Qty Column -->
+          <ng-container matColumnDef="Qty">
+            <th mat-header-cell *matHeaderCellDef class="col-qty col-number">
+              {{ ("QUANTITY" | translate) || 'എണ്ണം' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-qty col-number">
+              <span class="sbb-qty-badge">{{ row.Qty }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Rate Column -->
+          <ng-container matColumnDef="Rate">
+            <th mat-header-cell *matHeaderCellDef class="col-rate col-number">
+              {{ ("RATE" | translate) || 'നിരക്ക്' }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-rate col-number">&#8377; {{ row.Rate }}</td>
+          </ng-container>
+
+          <!-- Amount Column -->
+          <ng-container matColumnDef="Amount">
+            <th mat-header-cell *matHeaderCellDef class="col-amount col-number">
+              {{ ("AMOUNT" | translate) === 'AMOUNT' ? 'തുക' : (("AMOUNT" | translate) || 'തുക') }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="col-amount col-number">
+              <strong class="sbb-amount-highlight">&#8377; {{ row.Amount }}</strong>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="Actions">
+            <th mat-header-cell *matHeaderCellDef class="col-actions">#</th>
+            <td mat-cell *matCellDef="let row" class="col-actions">
+              <button type="button" class="sbb-row-btn btn-row-edit"
+                *ngIf="!row.isEditing && isUpcomingDate(row.EvazDate)" (click)="editRow(row)"
+                title="Edit Date">
+                <mat-icon>edit</mat-icon>
+                <span>Edit</span>
+              </button>
+              <button type="button" class="sbb-row-btn btn-row-save" *ngIf="row.isEditing" (click)="saveRow(row)"
+                title="Save Row">
+                <mat-icon>check</mat-icon>
+                <span>Save</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+          <tr class="mat-footer-row sbb-table-footer-row">
+            <td colspan="7" class="sbb-footer-label-cell">Total Amount:</td>
+            <td colspan="2" class="sbb-footer-val-cell">&#8377; {{ getTotalAmount() }}</td>
+          </tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell sbb-no-data" colspan="9">
+              <mat-icon>search_off</mat-icon>
+              <span>No matching bill items found</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. PAYMENT MODE UPDATE CARD (Module card aesthetic from Screenshot 2) -->
+    <div class="sbb-card sbb-payment-card">
+      <div class="sbb-card-header">
+        <div class="sbb-card-title-group">
+          <div class="sbb-card-icon-badge sbb-payment-icon">
+            <mat-icon>account_balance_wallet</mat-icon>
+          </div>
+          <div>
+            <h2 class="sbb-card-title">Payment Mode &amp; Reference</h2>
+            <p class="sbb-card-subtitle">Manage payment method, cheque details, or phone reference</p>
+          </div>
+        </div>
+      </div>
+
+      <form [formGroup]="updateTransMode" class="sbb-payment-form">
+        <div class="sbb-payment-row">
+          <!-- Mode Dropdown -->
+          <div class="sbb-form-group sbb-mode-select-group">
+            <label class="sbb-label">{{ "Mode" | translate }} <span class="req">*</span></label>
+            <select class="sbb-select" formControlName="Trnsmode">
+              <option value="CS">{{ "Cash" | translate }}</option>
+              <option value="UP">{{ "UPI" | translate }}</option>
+              <option value="DE">{{ "Debit" | translate }}</option>
+              <option value="CR">{{ "Credit" | translate }}</option>
+              <option value="CH">{{ "Cheque" | translate }}</option>
+              <!-- <option value="MO">{{ "Money order" | translate }}</option> -->
+              <option value="ON">{{ "Bank" | translate }}</option>
+            </select>
+          </div>
+
+          <!-- Cheque / Ref No -->
+          <div class="sbb-form-group" *ngIf="updateTransMode.get('Trnsmode')?.value != 'CS'">
+            <label class="sbb-label">{{ "ID" | translate }}</label>
+            <input type="text" class="sbb-input" formControlName="InstaNo"
+              [placeholder]="'PLACEHOLDER.CHEQUENO' | translate" [class.is-invalid]="
+                updateTransMode.get('InstaNo')?.invalid &&
+                updateTransMode.get('InstaNo')?.touched
+              " />
+          </div>
+
+          <!-- Cheque Date -->
+          <div class="sbb-form-group" *ngIf="updateTransMode.get('Trnsmode')?.value === 'CH'">
+            <label class="sbb-label">{{ "DATE" | translate }}</label>
+            <input type="date" class="sbb-input" formControlName="InstaDate" placeholder="Date" [class.is-invalid]="
+                updateTransMode.get('InstaDate')?.invalid &&
+                updateTransMode.get('InstaDate')?.touched
+              " />
+          </div>
+
+          <!-- Bank Name -->
+          <div class="sbb-form-group" *ngIf="updateTransMode.get('Trnsmode')?.value === 'CH'">
+            <label class="sbb-label">{{ "PLACEHOLDER.BANKNAME" | translate }}</label>
+            <input type="text" class="sbb-input" formControlName="InstaBank"
+              [placeholder]="'PLACEHOLDER.BANKNAME' | translate" [class.is-invalid]="
+                updateTransMode.get('InstaBank')?.invalid &&
+                updateTransMode.get('InstaBank')?.touched
+              " />
+          </div>
+
+          <!-- Mobile No for Credit -->
+          <div class="sbb-form-group" *ngIf="updateTransMode.get('Trnsmode')?.value === 'CR'">
+            <label class="sbb-label">{{ "PLACEHOLDER.PHONE" | translate }}</label>
+            <input type="text" class="sbb-input" formControlName="MobileNo" maxlength="10" inputmode="numeric"
+              [placeholder]="'PLACEHOLDER.MOBILENUMBER' | translate" [class.is-invalid]="
+                updateTransMode.get('MobileNo')?.invalid &&
+                updateTransMode.get('MobileNo')?.touched
+              " />
+            <small class="text-danger" *ngIf="
+                updateTransMode.get('MobileNo')?.invalid &&
+                updateTransMode.get('MobileNo')?.touched
+              ">
+              Enter a valid 10-digit mobile number.
+            </small>
+          </div>
+
+          <!-- Update Button -->
+          <div class="sbb-form-actions" *ngIf="role != 'staff'">
+            <button type="button" class="sbb-btn-update-mode" (click)="onEditTransmode()">
+              <mat-icon>check_circle</mat-icon>
+              <span>Update Payment Mode</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </mat-dialog-content>
+
+  <!-- 5. DIALOG ACTIONS FOOTER -->
+  <mat-dialog-actions class="sbb-modal-footer">
+    <div class="sbb-footer-right">
+      <button type="button" class="sbb-btn-action sbb-btn-receipt" (click)="openReceipt()">
+        <mat-icon>receipt</mat-icon>
+        <span>Go to Receipt</span>
+      </button>
+
+      <button type="button" class="sbb-btn-action sbb-btn-pdf" [disabled]="TrnStatus == 'C'" (click)="printPage()">
+        <mat-icon>picture_as_pdf</mat-icon>
+        <span>Make PDF</span>
+      </button>
+
+      <button type="button" class="sbb-btn-action sbb-btn-whatsapp" [disabled]="TrnStatus == 'C'"
+        (click)="openWhatsAppWeb()">
+        <mat-icon>chat</mat-icon>
+        <span>WhatsApp</span>
+      </button>
+
+      <button type="button" class="sbb-btn-action sbb-btn-duplicate" [disabled]="TrnStatus == 'C'"
+        (click)="onProceed()">
+        <mat-icon>print</mat-icon>
+        <span>Duplicate Bill</span>
+      </button>
+    </div>
+  </mat-dialog-actions>
+</div>
+
+<!-- 6. PRINT SECTION (PRESERVED 100% INTACT FOR PDF & THERMAL PRINTING) -->
+<div id="print-section">
+  <div *ngFor="let prathista of getKeys(gropedData)">
+    <div *ngFor="let vazhipad of getKeys(gropedData[prathista])" class="group-container">
+      <div class="print-header">
+        <div class="header-left">
+          <img [src]="getLogo()" alt="Temple Logo" />
+        </div>
+
+        <!-- RIGHT: Temple Details -->
+        <div class="header-right">
+
+          <div class="temple-name">
+            {{ templeName }}
+          </div>
+
+          <div class="temple-address">
+            {{ templeAddress }}
+          </div>
+
+        </div>
+      </div>
+      <!-- <h4 style="color:maroon;margin-top: 20px;text-align: center;">{{templeName}}</h4> -->
+      <!-- <div><div>Bill No:{{lastBillNo}}</div><div>BillDate:{{billDate | date:'dd-MM-yyyy' }}</div></div> -->
+      <div style="margin-bottom: 25px">
+        <table style="width: 100%; padding: 0px" class="table1">
+          <tr>
+            <td style="padding: 0px; width: 80px; font-size: 10pt">
+              {{ "PRATHISTA" | translate }}
+            </td>
+            <td style="padding: 0px; width: 750px">
+              <span style="font-weight: bold; padding: 0px; font-size: 10pt">{{
+                prathista
+                }}</span>
+            </td>
+            <td style="
+                text-align: right;
+                padding: 0px;
+                width: 200px;
+                font-size: 10pt;
+              ">
+              {{ "BILL NO" | translate }}
+            </td>
+            <td style="padding: 0px; width: 110px; text-align: right">
+              <span style="font-weight: bold; font-size: 10pt; font-size: 10pt">{{ lastBillNo }}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0px; font-size: 10pt">
+              {{ "VAZHIPAD" | translate }}
+            </td>
+            <td style="padding: 0px">
+              <span style="
+                  font-weight: bold;
+                  padding: 0px;
+                  font-size: 10pt;
+                  font-size: 10pt;
+                ">{{ vazhipad }}</span>
+            </td>
+            <td style="text-align: right; padding: 0px; font-size: 10pt">
+              {{ "BILLDATE" | translate }}
+            </td>
+            <td style="padding: 0px; text-align: right">
+              <span style="font-weight: bold; padding: 0px; font-size: 10pt">{{
+                billDate
+                }}</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="filter" style="
+          margin-top: 9px;
+          display: flex;
+          justify-content: space-between;
+          border: 1px solid silver;
+          padding: 9px;
+        ">
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Starwise: </span> <br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].NalBy }}</span>
+        </div>
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Malayalam Monthwise: </span> <br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].MMonth }}</span>
+        </div>
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Daywise: </span><br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].MDay }}</span>
+        </div>
+        <!-- <div style="text-align:center;">
+    <span style="font-size:8pt;">Malayalam Datewise: </span><br><span style="font-size:11;text-transform: capitalize;font-weight:bold">15</span>
+  </div>
+  <div style="text-align:center;">
+    <span style="font-size:8pt;">English Datewise: </span><br><span style="font-size:11;text-transform: capitalize;font-weight:bold">27</span>
+  </div> -->
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Thithi: </span><br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].Thithi }}</span>
+        </div>
+      </div>
+
+      <!-- <h2>{{ prathista }} - {{ vazhipad }}</h2> -->
+      <table style="width: 100%" class="table1">
+        <tr style="border-bottom: 1px solid brown">
+          <th style="font-size: 10pt; width: 100px">
+            {{ "DATE" | translate }}
+          </th>
+          <th style="font-size: 10pt; width: 300px">
+            {{ "NAME" | translate }}
+          </th>
+          <th style="font-size: 10pt">{{ "STAR" | translate }}</th>
+          <th style="font-size: 10pt">{{ "QUANTITY" | translate }}</th>
+          <th style="font-size: 10pt">{{ "RATE" | translate }}</th>
+          <th style="font-size: 10pt">{{ "AMOUNT" | translate }}</th>
+          <th style="font-size: 10pt">{{ "TIME" | translate }}</th>
+        </tr>
+        <tbody>
+          <tr *ngFor="let entry of gropedData[prathista][vazhipad]" style="border-bottom: 0.25px solid silver">
+            <td style="font-size: 10pt; vertical-align: middle">
+              {{ entry.VazhipadDate | date : "dd-MM-yyyy" }}
+            </td>
+            <td style="font-size: 10pt; vertical-align: middle">
+              {{ entry.Name }}<br />{{ entry.Name2 }}
+            </td>
+            <td style="font-size: 10pt; vertical-align: middle">
+              {{ this.getStarbyId(entry.Star) }}<br />{{
+              this.getStarbyId(entry.Star2)
+              }}
+            </td>
+            <td style="
+                font-size: 10pt;
+                text-align: center;
+                vertical-align: middle;
+              ">
+              {{ entry.Qty }}
+            </td>
+            <td style="font-size: 10pt; text-align: right; vertical-align: middle">
+              {{ entry.Rate }}
+            </td>
+            <td style="font-size: 10pt; text-align: right; vertical-align: middle">
+              {{ entry.Amount }}
+            </td>
+            <td style="font-size: 10pt; text-align: right; vertical-align: middle">
+              {{ getTimeForBill(entry.VTime) }}
+            </td>
+          </tr>
+          <!-- Total Row -->
+          <tr style="border-top: 1px solid gray; border-bottom: 1px solid gray">
+            <td colspan="5" style="text-align: left; font-size: 10pt; color: maroon">
+              <b>{{ "Report Name.TOTAL" | translate }}</b>
+            </td>
+            <td style="font-size: 11pt; text-align: right; color: maroon">
+              <b>{{ calculateTotalAmount(gropedData[prathista][vazhipad]) }}</b>
+            </td>
+          </tr>
+          <!-- <tr style="border-top:1px solid gray;border-bottom:1px solid gray">
+            <td colspan="2"> {{ calculateTotalAmount(gropedData[prathista][vazhipad]) }}</td>
+           </tr> -->
+        </tbody>
+      </table>
+
+      <div class="billbottom" style="margin-top: 9px; display: flex; justify-content: space-between">
+        <div>
+          <span style="font-size: 9pt">{{ "user" | translate }}: </span><span
+            style="font-size: 9pt; text-transform: capitalize">{{
+            this.name
+            }}</span>
+        </div>
+        <div>
+          <span style="font-size: 9pt">{{ "Counter" | translate }}: </span>
+          <span style="font-size: 9pt; text-transform: capitalize">{{
+            counterId
+            }}</span>
+        </div>
+        <div>
+          <span style="font-size: 9pt">{{ "feecollection.Payment" | translate }}: </span><span
+            style="font-size: 9pt; text-transform: capitalize">{{
+            displayTrnsmode == "CR"
+            ? "Not Paid"
+            : getTransactionType(displayTrnsmode)
+            }}</span>
+        </div>
+      </div>
+      <br />
+      <!-- <div style="display:flex;justify-content: space-between;border-top:1px dotted silver;padding-top:15px;">
+          <img src="/assets/images/qr.png" style="width:2cm;height:2cm;">
+
+        </div> -->
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+<!-- pdf send pdf -->
+<div id="print-section">
+  <div *ngFor="let prathista of getKeys(gropedData)">
+    <div *ngFor="let vazhipad of getKeys(gropedData[prathista])" class="group-container">
+      <div class="print-header">
+        <div class="header-left">
+          <img [src]="getLogo()" alt="Temple Logo" />
+        </div>
+
+        <!-- RIGHT: Temple Details -->
+        <div class="header-right">
+
+          <div class="temple-name">
+            {{ templeName }}
+          </div>
+
+          <div class="temple-address">
+            {{ templeAddress }}
+          </div>
+
+        </div>
+      </div>
+      <!-- <h4 style="color:maroon;margin-top: 20px;text-align: center;">{{templeName}}</h4> -->
+      <!-- <div><div>Bill No:{{lastBillNo}}</div><div>BillDate:{{billDate | date:'dd-MM-yyyy' }}</div></div> -->
+      <div style="margin-bottom: 25px">
+        <table style="width: 100%; padding: 0px" class="table1">
+          <tr>
+            <td style="padding: 0px; width: 80px; font-size: 10pt">
+              {{ "PRATHISTA" | translate }}
+            </td>
+            <td style="padding: 0px; width: 750px">
+              <span style="font-weight: bold; padding: 0px; font-size: 10pt">{{
+                prathista
+                }}</span>
+            </td>
+            <td style="
+                text-align: right;
+                padding: 0px;
+                width: 200px;
+                font-size: 10pt;
+              ">
+              {{ "BILL NO" | translate }}
+            </td>
+            <td style="padding: 0px; width: 110px; text-align: right">
+              <span style="font-weight: bold; font-size: 10pt; font-size: 10pt">{{ lastBillNo }}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0px; font-size: 10pt">
+              {{ "VAZHIPAD" | translate }}
+            </td>
+            <td style="padding: 0px">
+              <span style="
+                  font-weight: bold;
+                  padding: 0px;
+                  font-size: 10pt;
+                  font-size: 10pt;
+                ">{{ vazhipad }}</span>
+            </td>
+            <td style="text-align: right; padding: 0px; font-size: 10pt">
+              {{ "BILLDATE" | translate }}
+            </td>
+            <td style="padding: 0px; text-align: right">
+              <span style="font-weight: bold; padding: 0px; font-size: 10pt">{{
+                billDate
+                }}</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="filter" style="
+          margin-top: 9px;
+          display: flex;
+          justify-content: space-between;
+          border: 1px solid silver;
+          padding: 9px;
+        ">
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Starwise: </span> <br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].NalBy }}</span>
+        </div>
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Malayalam Monthwise: </span> <br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].MMonth }}</span>
+        </div>
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Daywise: </span><br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].MDay }}</span>
+        </div>
+        <!-- <div style="text-align:center;">
+    <span style="font-size:8pt;">Malayalam Datewise: </span><br><span style="font-size:11;text-transform: capitalize;font-weight:bold">15</span>
+  </div>
+  <div style="text-align:center;">
+    <span style="font-size:8pt;">English Datewise: </span><br><span style="font-size:11;text-transform: capitalize;font-weight:bold">27</span>
+  </div> -->
+        <div style="text-align: center">
+          <span style="font-size: 8pt">Thithi: </span><br /><span
+            style="font-size: 11; text-transform: capitalize; font-weight: bold">{{
+            gropedData[prathista][vazhipad][0].Thithi }}</span>
+        </div>
+      </div>
+
+      <!-- <h2>{{ prathista }} - {{ vazhipad }}</h2> -->
+      <table style="width: 100%" class="table1">
+        <tr style="border-bottom: 1px solid brown">
+          <th style="font-size: 10pt; width: 100px">
+            {{ "DATE" | translate }}
+          </th>
+          <th style="font-size: 10pt; width: 300px">
+            {{ "NAME" | translate }}
+          </th>
+          <th style="font-size: 10pt">{{ "STAR" | translate }}</th>
+          <th style="font-size: 10pt">{{ "QUANTITY" | translate }}</th>
+          <th style="font-size: 10pt">{{ "RATE" | translate }}</th>
+          <th style="font-size: 10pt">{{ "AMOUNT" | translate }}</th>
+          <th style="font-size: 10pt">{{ "TIME" | translate }}</th>
+        </tr>
+        <tbody>
+          <tr *ngFor="let entry of gropedData[prathista][vazhipad]" style="border-bottom: 0.25px solid silver">
+            <td style="font-size: 10pt; vertical-align: middle">
+              {{ entry.VazhipadDate | date : "dd-MM-yyyy" }}
+            </td>
+            <td style="font-size: 10pt; vertical-align: middle">
+              {{ entry.Name }}<br />{{ entry.Name2 }}
+            </td>
+            <td style="font-size: 10pt; vertical-align: middle">
+              {{ this.getStarbyId(entry.Star) }}<br />{{
+              this.getStarbyId(entry.Star2)
+              }}
+            </td>
+            <td style="
+                font-size: 10pt;
+                text-align: center;
+                vertical-align: middle;
+              ">
+              {{ entry.Qty }}
+            </td>
+            <td style="font-size: 10pt; text-align: right; vertical-align: middle">
+              {{ entry.Rate }}
+            </td>
+            <td style="font-size: 10pt; text-align: right; vertical-align: middle">
+              {{ entry.Amount }}
+            </td>
+            <td style="font-size: 10pt; text-align: right; vertical-align: middle">
+              {{ getTimeForBill(entry.VTime) }}
+            </td>
+          </tr>
+          <!-- Total Row -->
+          <tr style="border-top: 1px solid gray; border-bottom: 1px solid gray">
+            <td colspan="5" style="text-align: left; font-size: 10pt; color: maroon">
+              <b>{{ "Report Name.TOTAL" | translate }}</b>
+            </td>
+            <td style="font-size: 11pt; text-align: right; color: maroon">
+              <b>{{ calculateTotalAmount(gropedData[prathista][vazhipad]) }}</b>
+            </td>
+          </tr>
+          <!-- <tr style="border-top:1px solid gray;border-bottom:1px solid gray">
+            <td colspan="2"> {{ calculateTotalAmount(gropedData[prathista][vazhipad]) }}</td>
+           </tr> -->
+        </tbody>
+      </table>
+
+      <div class="billbottom" style="margin-top: 9px; display: flex; justify-content: space-between">
+        <div>
+          <span style="font-size: 9pt">{{ "user" | translate }}: </span><span
+            style="font-size: 9pt; text-transform: capitalize">{{
+            this.name
+            }}</span>
+        </div>
+        <div>
+          <span style="font-size: 9pt">{{ "Counter" | translate }}: </span>
+          <span style="font-size: 9pt; text-transform: capitalize">{{
+            counterId
+            }}</span>
+        </div>
+        <div>
+          <span style="font-size: 9pt">{{ "feecollection.Payment" | translate }}: </span><span
+            style="font-size: 9pt; text-transform: capitalize">{{
+            displayTrnsmode == "CR"
+            ? "Not Paid"
+            : getTransactionType(displayTrnsmode)
+            }}</span>
+        </div>
+      </div>
+      <br />
+      <!-- <div style="display:flex;justify-content: space-between;border-top:1px dotted silver;padding-top:15px;">
+          <img src="/assets/images/qr.png" style="width:2cm;height:2cm;">
+
+        </div> -->
+    </div>
+  </div>
+</div>

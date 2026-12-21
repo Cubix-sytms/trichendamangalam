@@ -1,0 +1,49 @@
+
+<div class="transliteration-field">
+
+  <label class="field-label">
+    {{ label }}
+  </label>
+
+  <div class="input-wrapper">
+
+    <input
+      #textInput
+      type="text"
+      class="transliteration-input"
+      [value]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      autocomplete="off"
+      spellcheck="false"
+      (input)="onInput($event)"
+      (keydown)="onKeyDown($event)"
+      (blur)="onBlur()"
+    />
+
+    <span class="language-tag">
+      {{ language === 'ml' ? 'മലയാളം' : 'हिन्दी' }}
+    </span>
+
+    <div
+      class="suggestions"
+      *ngIf="suggestions.length > 0"
+    >
+      <div
+        class="suggestion-item"
+        *ngFor="let item of suggestions; let i = index"
+        (mousedown)="$event.preventDefault()"
+        (click)="selectSuggestion(item)"
+      >
+        <span class="suggestion-number">{{ i + 1 }}</span>
+        <span>{{ item }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <small class="help-text">
+    Type using English letters and press Space to convert.
+  </small>
+
+</div>
