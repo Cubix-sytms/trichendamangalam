@@ -34,13 +34,15 @@
 
             <colgroup>
 
-              <col style="width: 18%" />
+              <col style="width: 6%" />
 
-              <col style="width: 17%" />
+              <col style="width: 15%" />
+
+              <col style="width: 15%" />
 
               <col style="width: 10%" />
 
-              <col style="width: 12%" />
+              <col style="width: 11%" />
 
               <col style="width: 6%" />
 
@@ -57,6 +59,8 @@
             <thead>
 
               <tr>
+
+                <th>{{ 'Report Name.Code' | translate }}</th>
 
                 <th>{{ 'VAZHIPAD' | translate }}</th>
 
@@ -90,13 +94,15 @@
 
             <colgroup>
 
-              <col style="width: 18%" />
+              <col style="width: 6%" />
 
-              <col style="width: 17%" />
+              <col style="width: 15%" />
+
+              <col style="width: 15%" />
 
               <col style="width: 10%" />
 
-              <col style="width: 12%" />
+              <col style="width: 11%" />
 
               <col style="width: 6%" />
 
@@ -121,10 +127,59 @@
 
                   <div class="field floating-field">
 
+                    <input type="text" matInput id="VM_Code-{{ i }}"
+                      class="field-input" formControlName="VM_Code" [matAutocomplete]="codeAuto"
+                      #codeTrigger="matAutocompleteTrigger"
+                      [readonly]="multidayBooking[i]" placeholder=" " (focus)="selectText($event)"
+                      (input)="onCodeInput(i)"
+                      (blur)="onCodeBlur(i)"
+                      (keydown)="onCodeKeyDown($event, i, codeTrigger)" />
+
+                    <label for="VM_Code-{{ i }}">{{ 'Report Name.Code' | translate }}</label>
+
+                    <mat-autocomplete #codeAuto="matAutocomplete" autoActiveFirstOption
+                      class="large-autocomplete-panel modern-autocomplete-panel" (optionSelected)="onCodeSelect($event, i)">
+
+                      <ng-container *ngIf="lang === 'en'">
+
+                        <mat-option *ngFor="let option of filteredCodeOptions[i]" [value]="option.VM_Code">
+
+                          <span class="option-code">{{ option.VM_Code }}</span>
+
+                          <span class="option-name">{{ option.VM_Name }}</span>
+
+                        </mat-option>
+
+                      </ng-container>
+
+                      <ng-container *ngIf="lang === 'ml'">
+
+                        <mat-option *ngFor="let option of filteredCodeOptions[i]" [value]="option.VM_Code">
+
+                          <span class="option-code">{{ option.VM_Code }}</span>
+
+                          <span class="option-name">{{ option.VM_RName }}</span>
+
+                        </mat-option>
+
+                      </ng-container>
+
+                    </mat-autocomplete>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <div class="field floating-field">
+
                     <input type="text" matInput #nameInput #firstInput #inputRef id="Vazhipad-{{ i }}"
                       class="field-input" formControlName="Vazhipad" [matAutocomplete]="auto"
                       #vazTrigger="matAutocompleteTrigger"
                       [readonly]="multidayBooking[i]" placeholder=" " (focus)="selectText($event)"
+                      (input)="onVazhipadInput(i)"
+                      (blur)="onVazhipadBlur(i)"
                       (keydown)="onVazhipadKeyDown($event, i, vazTrigger)" />
 
                     <label for="Vazhipad-{{ i }}">{{ 'PLACEHOLDER.VAZHIPAD' | translate }}</label>

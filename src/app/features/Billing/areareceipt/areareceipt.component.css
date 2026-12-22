@@ -1678,9 +1678,7 @@
 
 /* Quantity and Rate labels must remain legible in their narrow columns. */
 
-.booking-table td:nth-child(6) .number-field label,
-
-.booking-table td:nth-child(7) .number-field label {
+.booking-table td .number-field label {
 
   left: 0 !important;
 
@@ -1706,9 +1704,7 @@
 
 }
 
-.booking-table td:nth-child(6) .number-field:focus-within label,
-
-.booking-table td:nth-child(7) .number-field:focus-within label {
+.booking-table td .number-field:focus-within label {
 
   transform: none !important;
 
