@@ -29,6 +29,10 @@ import { NotificationService } from '../../../services/notification/notification
 import { Router } from '@angular/router';
 import { MatSelectModule } from '@angular/material/select';
 import { NameTransliterationDirective } from '../../../shared/directives/name-transliteration.directive';
+import {
+  generateNextMasterCode,
+  populateFormAutoCode,
+} from '../shared/master-code.util';
 interface Deity {
   PM_ID: string;
   PM_Name: string;
@@ -270,13 +274,34 @@ export class VmasterComponent implements OnInit {
           console.log(this.Vmaster);
           this.filteredVmaster = this.Vmaster;
           this.sortByVMCode();
-          this.loading = false;
+        } else {
+          this.Vmaster = [];
+          this.filteredVmaster = [];
         }
+        this.loading = false;
+        this.populateAutoCode();
       },
       error: (error) => {
+        this.loading = false;
+        this.populateAutoCode();
         this.notification.showSuccess('Try after some Time');
       },
     });
+  }
+
+  private generateNextVMCode(): string {
+    return generateNextMasterCode(this.Vmaster, (item) => item.VM_Code, 10);
+  }
+
+  private populateAutoCode(): void {
+    populateFormAutoCode(
+      this.vazhipadMasterForm,
+      'VM_Code',
+      this.updateFlag,
+      this.Vmaster,
+      (item) => item.VM_Code,
+      10,
+    );
   }
   sortByVMCode() {
     this.Vmaster.sort((a, b) => {
@@ -364,9 +389,10 @@ export class VmasterComponent implements OnInit {
 
   // resetting form controls
   onReset() {
+    this.updateFlag = false;
     this.vazhipadMasterForm.reset({
       VM_Active: true,
-      VM_Code: '',
+      VM_Code: this.generateNextVMCode(),
       VM_Name: '',
       VM_RName: '',
       VM_Amt: 0,

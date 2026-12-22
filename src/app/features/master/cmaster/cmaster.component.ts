@@ -17,6 +17,10 @@ import { DuplicatecheckService } from '../../../services/duplicateCheckValidator
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { SpinnerComponent } from '../../../shared/component/spinner/spinner.component';
 import { NotificationService } from '../../../services/notification/notification.service';
+import {
+  generateNextMasterCode,
+  populateFormAutoCode,
+} from '../shared/master-code.util';
 @Component({
   selector: 'app-cmaster',
   standalone: true,
@@ -81,16 +85,33 @@ code:string;
         if (data && data.length > 0) {
           this.cmaster = data;
           this.filteredCmaster = this.cmaster;
-          
-          this.sortByCMCode()
+
+          this.sortByCMCode();
+        } else {
+          this.cmaster = [];
+          this.filteredCmaster = [];
         }
+        this.populateAutoCode();
       },
       error: (error) => {
+        this.loading = false;
+        this.populateAutoCode();
         this.notifiacation.showSuccess(error);
         // this.loading = true;
 
       }
     });
+  }
+
+  private populateAutoCode(): void {
+    populateFormAutoCode(
+      this.cmasterForm,
+      'VC_Code',
+      this.updateFlag,
+      this.cmaster,
+      (item) => item.VC_Code,
+      3,
+    );
   }
 
   sortByCMCode() {
@@ -135,11 +156,11 @@ code:string;
   // resetting form controls
   onReset() {
     this.loading = true;
+    this.updateFlag = false;
     this.cmasterForm.reset({
       VC_Active: true,
-
+      VC_Code: generateNextMasterCode(this.cmaster, (item) => item.VC_Code, 3),
     });
-    this.updateFlag = false;
     this.loading = false;
   }
 

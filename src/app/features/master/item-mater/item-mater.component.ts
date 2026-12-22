@@ -21,6 +21,10 @@ import { MatTableModule } from '@angular/material/table';
 import { ItemMaster } from '../../../models/item-master.model';
 import { DuplicatecheckService } from '../../../services/duplicateCheckValidator/duplicatecheck.service';
 import { ToastrService } from 'ngx-toastr';
+import {
+  generateNextMasterCode,
+  populateFormAutoCode,
+} from '../shared/master-code.util';
 @Component({
   selector: 'app-item-mater',
   standalone: true,
@@ -124,16 +128,34 @@ export class ItemMAterComponent implements OnInit{
     };
     this.masterService.getItemMaster(payLoad).subscribe({
       next: (data) => {
+        this.loading = false;
         if (data && data.length > 0) {
           this.itemMaster = data;
           this.filtereditemMaster = this.itemMaster;
           this.sortByCMCode();
+        } else {
+          this.itemMaster = [];
+          this.filtereditemMaster = [];
         }
+        this.populateAutoCode();
       },
       error: (error) => {
+        this.loading = false;
+        this.populateAutoCode();
         console.log(error);
       },
     });
+  }
+
+  private populateAutoCode(): void {
+    populateFormAutoCode(
+      this.itemMasterForm,
+      'NM_Code',
+      this.updateFlag,
+      this.itemMaster,
+      (item) => item.NM_Code,
+      3,
+    );
   }
 
   // get pmaster form controls
@@ -187,10 +209,13 @@ export class ItemMAterComponent implements OnInit{
 
   // resetting form controls
   onReset() {
+    this.updateFlag = false;
     this.itemMasterForm.reset({
+      ItemType: '',
       Itemtype: 'Nadavaravu',
       Amount: '0',
 
+      NM_Code: generateNextMasterCode(this.itemMaster, (item) => item.NM_Code, 3),
       NMCode: '',
       NMName: '',
       NMRName: '',
@@ -200,7 +225,6 @@ export class ItemMAterComponent implements OnInit{
       ACHeadCode: '',
       ACSubCode: '',
     });
-    this.updateFlag = false;
     this.loading = false;
   }
 

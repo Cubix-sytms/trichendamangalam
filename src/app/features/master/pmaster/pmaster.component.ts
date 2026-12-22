@@ -30,6 +30,10 @@ import { SpinnerComponent } from '../../../shared/component/spinner/spinner.comp
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ToastrService } from 'ngx-toastr';
 import { NotificationService } from '../../../services/notification/notification.service';
+import {
+  generateNextMasterCode,
+  populateFormAutoCode,
+} from '../shared/master-code.util';
 @Component({
   selector: 'app-pmaster',
   standalone: true,
@@ -125,13 +129,30 @@ export class PmasterComponent implements OnInit {
           this.filteredPmaster = this.pmaster;
           this.sortByCMCode();
           console.log(this.pmaster);
+        } else {
+          this.pmaster = [];
+          this.filteredPmaster = [];
         }
+        this.populateAutoCode();
       },
       error: (error) => {
+        this.loading = false;
+        this.populateAutoCode();
         console.log(error);
         // this.loading = true;
       },
     });
+  }
+
+  private populateAutoCode(): void {
+    populateFormAutoCode(
+      this.pmasterForm,
+      'PM_Code',
+      this.updateFlag,
+      this.pmaster,
+      (item) => item.PM_Code,
+      3,
+    );
   }
 
   sortByCMCode() {
@@ -182,12 +203,15 @@ export class PmasterComponent implements OnInit {
   // resetting form controls
   onReset() {
     this.loading = true;
+    this.updateFlag = false;
     this.pmasterForm.reset({
       PM_Active: true,
       PM_Image: '',
+      PM_Code: generateNextMasterCode(this.pmaster, (item) => item.PM_Code, 3),
     });
-    this.updateFlag = false;
-    this.fileInput.nativeElement.value = '';
+    if (this.fileInput?.nativeElement) {
+      this.fileInput.nativeElement.value = '';
+    }
     this.fileInputMessageFlag = true;
     this.imagePreview = '';
     this.loading = false;
