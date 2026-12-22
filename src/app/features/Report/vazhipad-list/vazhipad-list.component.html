@@ -20,6 +20,11 @@
             
         </select>
         <button class="button download-button" (click)="showAllVazhipadWithPrathist()">All List</button>
+        <app-report-column-picker
+          [columnList]="columnList"
+          [columns]="columns"
+          (columnToggle)="toggleColumn($event)"
+        ></app-report-column-picker>
     </div>
 </div>
 
@@ -32,44 +37,44 @@
         <h2 *ngIf="prathistaName" >  {{prathistaName}} </h2>
         <table>
             <tr class="thead">
-                <th>#</th>
-                <th>{{"Report Name.Code" |translate}}</th>
+                <th *ngIf="columns['siNo']">#</th>
+                <th *ngIf="columns['code']">{{"Report Name.Code" |translate}}</th>
                 <!-- <th class="no-print-column">VC ID</th> -->
-                <th>{{"Report Name.Vazhipad" | translate}}</th>
-                <th>{{"Report Name.Amount" | translate}}</th>
-                <th>{{"Report Name.Active"| translate }}</th>
-                <th class="no-print-column">{{"Report Name.Blocking" | translate }}</th>
-                <th class="no-print-column">{{"Report Name.Booking"| translate }}</th>
-                <th class="no-print-column">{{"Report Name.Seasonal" | translate }}</th>
-                <th class="no-print-column">{{"Report Name.Special" | translate }}</th>
-                <th class="no-print-column">{{"Report Name.Receipt" | translate}}</th>
-                <th class="no-print-column">{{"Report Name.MultiName"| translate }}</th>
-                <th class="no-print-column">{{"Report Name.Description"| translate }}</th>
-                <th class="no-print-column">{{"Report Name.Rate-Change"| translate }}</th>
-                <th class="no-print-column">{{"Report Name.SMS" | translate }}</th>
+                <th *ngIf="columns['vazhipad']">{{"Report Name.Vazhipad" | translate}}</th>
+                <th *ngIf="columns['amount']">{{"Report Name.Amount" | translate}}</th>
+                <th *ngIf="columns['active']">{{"Report Name.Active"| translate }}</th>
+                <th *ngIf="columns['blocking']" class="no-print-column">{{"Report Name.Blocking" | translate }}</th>
+                <th *ngIf="columns['booking']" class="no-print-column">{{"Report Name.Booking"| translate }}</th>
+                <th *ngIf="columns['seasonal']" class="no-print-column">{{"Report Name.Seasonal" | translate }}</th>
+                <th *ngIf="columns['special']" class="no-print-column">{{"Report Name.Special" | translate }}</th>
+                <th *ngIf="columns['receipt']" class="no-print-column">{{"Report Name.Receipt" | translate}}</th>
+                <th *ngIf="columns['multiName']" class="no-print-column">{{"Report Name.MultiName"| translate }}</th>
+                <th *ngIf="columns['description']" class="no-print-column">{{"Report Name.Description"| translate }}</th>
+                <th *ngIf="columns['rateChange']" class="no-print-column">{{"Report Name.Rate-Change"| translate }}</th>
+                <th *ngIf="columns['sms']" class="no-print-column">{{"Report Name.SMS" | translate }}</th>
                 
             </tr>
             <tr *ngFor="let item of paginatedVazhipadDetails; let i = index">
-                <td>{{ isPrinting ? (i + 1) : ((currentPage - 1) * pageSize + i + 1) }}</td>
-                <td>{{ item.VM_Code }}</td>
+                <td *ngIf="columns['siNo']">{{ isPrinting ? (i + 1) : ((currentPage - 1) * pageSize + i + 1) }}</td>
+                <td *ngIf="columns['code']">{{ item.VM_Code }}</td>
                 <!-- <td class="no-print-column">{{item.VC_ID}}</td> -->
 
-                <td><span *ngIf="lang=='en'" >{{ item.VM_Name }} </span> <span *ngIf="lang!='en'" >{{ item.VM_RName }}</span> </td>
-                <td style="text-align: right;">{{ item.VM_Amt | number: '1.2-2' }}</td>
+                <td *ngIf="columns['vazhipad']"><span *ngIf="lang=='en'" >{{ item.VM_Name }} </span> <span *ngIf="lang!='en'" >{{ item.VM_RName }}</span> </td>
+                <td *ngIf="columns['amount']" style="text-align: right;">{{ item.VM_Amt | number: '1.2-2' }}</td>
                 
-                <td>{{ item.VM_Active }}</td>
-                <td class="no-print-column">{{item.VM_Blocking}}</td>
-                <td class="no-print-column">{{item.VM_Booking}}</td>
-                <td class="no-print-column">{{item.VM_Seasonal}}</td>
-                <td class="no-print-column">{{item.VM_Special}}</td>
+                <td *ngIf="columns['active']">{{ item.VM_Active }}</td>
+                <td *ngIf="columns['blocking']" class="no-print-column">{{item.VM_Blocking}}</td>
+                <td *ngIf="columns['booking']" class="no-print-column">{{item.VM_Booking}}</td>
+                <td *ngIf="columns['seasonal']" class="no-print-column">{{item.VM_Seasonal}}</td>
+                <td *ngIf="columns['special']" class="no-print-column">{{item.VM_Special}}</td>
 
-                <td class="no-print-column">{{item.VM_Receipt}}</td>
-                <td class="no-print-column">{{item.VM_MultiName}}</td>
-                <td class="no-print-column">{{item.VM_Description}}</td>
-                <td class="no-print-column">{{item.VM_Rate_Change}}</td>
-                <td class="no-print-column">{{item.VM_SMS}}</td>
+                <td *ngIf="columns['receipt']" class="no-print-column">{{item.VM_Receipt}}</td>
+                <td *ngIf="columns['multiName']" class="no-print-column">{{item.VM_MultiName}}</td>
+                <td *ngIf="columns['description']" class="no-print-column">{{item.VM_Description}}</td>
+                <td *ngIf="columns['rateChange']" class="no-print-column">{{item.VM_Rate_Change}}</td>
+                <td *ngIf="columns['sms']" class="no-print-column">{{item.VM_SMS}}</td>
             </tr>
-            <tr *ngIf="vazhipadDetails==''"><td colspan="5" style="text-align: center;">{{"Vazhipad not found" | translate }}</td></tr>
+            <tr *ngIf="vazhipadDetails==''"><td [attr.colspan]="getVisibleColumnCount()" style="text-align: center;">{{"Vazhipad not found" | translate }}</td></tr>
         </table>
     </div>
 

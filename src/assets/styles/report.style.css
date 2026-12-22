@@ -1,14 +1,5 @@
 
-/* ==========================================================================
-   HIDE COLUMN PICKERS
-   ========================================================================== */
-.column-picker-wrapper,
-.table-column-picker,
-.common-column-picker,
-.credit-table-column-picker,
-.custom-tag {
-  display: none !important;
-}
+/* Column pickers enabled globally; hidden during print via @media print */
 
 /* ==========================================================================
    GLOBAL REPORT DESIGN SYSTEM (KSHETHRASUVIDHAM)

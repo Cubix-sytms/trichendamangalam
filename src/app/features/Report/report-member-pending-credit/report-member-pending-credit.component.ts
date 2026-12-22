@@ -20,6 +20,12 @@ import { HttpClient } from '@angular/common/http';
 import { ReportDailyStmt } from '../../../models/dailytrasaction.model';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MembersReport } from '../../../models/members.model';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-report-member-pending-credit',
   standalone: true,
@@ -29,6 +35,7 @@ import { MembersReport } from '../../../models/members.model';
     MatPaginatorModule,
     HeaderComponent,
     ReportPaginationComponent,
+    ReportColumnPickerComponent,
     MatTooltipModule,MatFormFieldModule,TranslateModule, MatInputModule,
   ],
   templateUrl: './report-member-pending-credit.component.html',
@@ -67,6 +74,23 @@ export class ReportMemberPendingCreditComponent {
   lang:string|null;
   templeName:string|null;
   templeAddress:string|null;
+  columnList: ReportColumnOption[] = [
+    { key: 'billDate', label: 'Bill Date' },
+    { key: 'billNo', label: 'Bill No' },
+    { key: 'vazhiDate', label: 'Vazhipad Date' },
+    { key: 'vazhipad', label: 'Vazhipad' },
+    { key: 'name', label: 'Name' },
+    { key: 'star', label: 'Star' },
+    { key: 'qty', label: 'Quantity' },
+    { key: 'rate', label: 'Rate' },
+    { key: 'amount', label: 'Amount' },
+    { key: 'trnMode', label: 'Trn Mode' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
 
   constructor(
     private route: ActivatedRoute,

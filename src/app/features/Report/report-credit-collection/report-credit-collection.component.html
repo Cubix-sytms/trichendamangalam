@@ -8,6 +8,11 @@
     <button mat-icon-button matTooltip="Make PDF" (click)="generatePDF()">
         <span class="material-icons">print</span>
     </button>
+    <app-report-column-picker
+      [columnList]="columnList"
+      [columns]="columns"
+      (columnToggle)="toggleColumn($event)"
+    ></app-report-column-picker>
     <!-- <button mat-icon-button matTooltip="Export to Spreadsheet" >
         <span class="material-icons">grid_view</span>
     </button> -->
@@ -91,25 +96,25 @@
      <table>
        <thead>
          <tr>
-           <th>{{"BILL NO" | translate}}</th>
-           <th>{{"BILLDATE" | translate}}</th>
-           <th>{{"VAZHIPAD" | translate }}</th>
-           <th>{{"NAME"| translate }}</th>
-           <th>{{"Report Name.Mobile No." | translate}}</th>
+           <th *ngIf="columns['billNo']">{{"BILL NO" | translate}}</th>
+           <th *ngIf="columns['billDate']">{{"BILLDATE" | translate}}</th>
+           <th *ngIf="columns['vazhipad']">{{"VAZHIPAD" | translate }}</th>
+           <th *ngIf="columns['name']">{{"NAME"| translate }}</th>
+           <th *ngIf="columns['mobile']">{{"Report Name.Mobile No." | translate}}</th>
            <!-- <th>{{"QUANTITY" | translate }}</th>
            <th>{{"RATE" | translate }}</th> -->
-           <th>{{"AMOUNT" | translate }}</th>
+           <th *ngIf="columns['amount']">{{"AMOUNT" | translate }}</th>
          </tr>
        </thead>
        <tbody>
          <tr *ngFor="let item of paginatedData">
-           <td>{{ item.BillNo }}</td>
-           <td>{{ item.BillDate }}</td>
-           <td>{{item.Vazhipad}}</td>
-           <td>{{item.Name}}</td>
-           <td>{{item.MobileNo}}</td>
+           <td *ngIf="columns['billNo']">{{ item.BillNo }}</td>
+           <td *ngIf="columns['billDate']">{{ item.BillDate }}</td>
+           <td *ngIf="columns['vazhipad']">{{item.Vazhipad}}</td>
+           <td *ngIf="columns['name']">{{item.Name}}</td>
+           <td *ngIf="columns['mobile']">{{item.MobileNo}}</td>
           
-           <td style="text-align: right;" >{{ item.Amount | number: '1.2-2'}}</td>
+           <td *ngIf="columns['amount']" style="text-align: right;" >{{ item.Amount | number: '1.2-2'}}</td>
            
       
        
@@ -117,12 +122,12 @@
            
            <!-- <td>{{ item.Remarks }}</td> -->
          </tr>
-         <tr *ngIf="data.length<=0">No data found</tr>
+         <tr *ngIf="data.length<=0"><td [attr.colspan]="getVisibleColumnCount()">No data found</td></tr>
        </tbody>
        <tfoot>
-         <tr>
-           <td colspan="5" style="text-align: right;"><strong>Grand Total:</strong></td>
-           <td style="font-weight: bold;text-align: right;">{{ getTotalAmount() | number: '1.2-2' }}</td>
+         <tr *ngIf="getLeadingColspan() > 0 || columns['amount']">
+           <td *ngIf="getLeadingColspan() > 0" [attr.colspan]="getLeadingColspan()" style="text-align: right;"><strong>Grand Total:</strong></td>
+           <td *ngIf="columns['amount']" style="font-weight: bold;text-align: right;">{{ getTotalAmount() | number: '1.2-2' }}</td>
            <!-- <td colspan="2"></td> -->
          </tr>
         

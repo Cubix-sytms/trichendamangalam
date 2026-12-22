@@ -20,6 +20,12 @@ import { HttpClient } from '@angular/common/http';
 import { ReportDailyStmt } from '../../../models/dailytrasaction.model';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MembersReport } from '../../../models/members.model';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-report-non-member-pending-credit',
   standalone: true,
@@ -29,6 +35,7 @@ import { MembersReport } from '../../../models/members.model';
     MatPaginatorModule,
     HeaderComponent,
     ReportPaginationComponent,
+    ReportColumnPickerComponent,
     MatTooltipModule,MatFormFieldModule,TranslateModule, MatInputModule,
   ],
   templateUrl: './report-non-member-pending-credit.component.html',
@@ -67,6 +74,18 @@ export class ReportNonMemberPendingCreditComponent {
   lang:string|null;
   templeName:string|null;
   templeAddress:string|null;
+  columnList: ReportColumnOption[] = [
+    { key: 'billDate', label: 'Bill Date' },
+    { key: 'billNo', label: 'Bill No' },
+    { key: 'name', label: 'Name' },
+    { key: 'mobileNo', label: 'Mobile No' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
 
   constructor(
     private route: ActivatedRoute,

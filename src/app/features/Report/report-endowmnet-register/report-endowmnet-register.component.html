@@ -8,6 +8,11 @@
   <button mat-icon-button matTooltip="Make PDF" (click)="generatePDF()">
     <span class="material-icons">print</span>
   </button>
+  <app-report-column-picker
+    [columnList]="columnList"
+    [columns]="columns"
+    (columnToggle)="toggleColumn($event)"
+  ></app-report-column-picker>
 </div>
 <div id="print-section">
   <div class="header-print">
@@ -35,35 +40,35 @@
         <table>
           <thead>
             <tr>
-              <th>{{ "Report Name.SINO" | translate }}</th>
-              <th>{{ "feecollection.Member ID" | translate }}</th>
-              <th class="member">
+              <th *ngIf="columns['siNo']">{{ "Report Name.SINO" | translate }}</th>
+              <th *ngIf="columns['memberId']">{{ "feecollection.Member ID" | translate }}</th>
+              <th class="member" *ngIf="columns['nameAddress']">
                 {{ "Name" | translate }} &
                 {{ "ADDRESS" | translate }}
               </th>
-              <th class="member">
+              <th class="member" *ngIf="columns['relativeDetails']">
                 {{ "Report Name.Relative Details" | translate }} ({{
                   "Name" | translate
                 }}
                 & {{ "STAR" | translate }})
               </th>
-              <th>{{"AMOUNT" | translate}}</th>
-              <th>{{"PURPOSE" | translate}}</th>
+              <th *ngIf="columns['amount']">{{"AMOUNT" | translate}}</th>
+              <th *ngIf="columns['purpose']">{{"PURPOSE" | translate}}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let memeber of paginatedData; let i = index">
-              <td>{{ isPrinting ? (i + 1) : ((currentPage - 1) * pageSize + i + 1) }}</td>
-              <td>
+              <td *ngIf="columns['siNo']">{{ isPrinting ? (i + 1) : ((currentPage - 1) * pageSize + i + 1) }}</td>
+              <td *ngIf="columns['memberId']">
                 {{ memeber.MID }}
               </td>
-              <td class="member">
+              <td class="member" *ngIf="columns['nameAddress']">
                 <h4 class="member">{{ memeber.Name }}</h4>
                 <p class="member">{{ memeber.Address }}</p>
                 <p class="member">{{ memeber.mobile }}</p>
                 <p class="member">{{ memeber.email }}</p>
               </td>
-              <td>
+              <td *ngIf="columns['relativeDetails']">
                 <div class="sub-member-container">
                   <div
                     *ngFor="let subMember of memeber.additionalData"
@@ -77,10 +82,10 @@
                   </div>
                 </div>
               </td>
-              <td>{{memeber.Amount !=0 ? memeber.Amount:"Not given"}}
+              <td *ngIf="columns['amount']">{{memeber.Amount !=0 ? memeber.Amount:"Not given"}}
              
               </td>
-                 <td>{{memeber.VazhId!=0?getVazhipadNAmeById(memeber.VazhId):"--"}}</td>
+                 <td *ngIf="columns['purpose']">{{memeber.VazhId!=0?getVazhipadNAmeById(memeber.VazhId):"--"}}</td>
             </tr>
           </tbody>
         </table>

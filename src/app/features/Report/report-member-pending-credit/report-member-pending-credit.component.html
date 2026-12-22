@@ -8,6 +8,11 @@
     <button mat-icon-button matTooltip="Make PDF" (click)="generatePDF()" >
         <span class="material-icons" >print</span>
     </button> 
+    <app-report-column-picker
+      [columnList]="columnList"
+      [columns]="columns"
+      (columnToggle)="toggleColumn($event)"
+    ></app-report-column-picker>
     <!-- <button mat-icon-button matTooltip="Export to Spreadsheet" >
         <span class="material-icons">grid_view</span>
     </button> -->
@@ -27,31 +32,31 @@
           <table >
             <thead>
               <tr>
-                <th>BillDate</th>
-                <th>BillNo</th>
-                <th>VazhiDate</th>
-                <th>{{ "VAZHIPAD" | translate }}</th>
-                <th>Name</th>
-                <th>Star</th>
+                <th *ngIf="columns['billDate']">BillDate</th>
+                <th *ngIf="columns['billNo']">BillNo</th>
+                <th *ngIf="columns['vazhiDate']">VazhiDate</th>
+                <th *ngIf="columns['vazhipad']">{{ "VAZHIPAD" | translate }}</th>
+                <th *ngIf="columns['name']">Name</th>
+                <th *ngIf="columns['star']">Star</th>
                 
-                <th>{{ "QUANTITY" | translate }}</th>
-                <th>{{ "RATE" | translate }}</th>
-                <th>{{ "AMOUNT" | translate }}</th>
-                <th>TrnMode</th>
+                <th *ngIf="columns['qty']">{{ "QUANTITY" | translate }}</th>
+                <th *ngIf="columns['rate']">{{ "RATE" | translate }}</th>
+                <th *ngIf="columns['amount']">{{ "AMOUNT" | translate }}</th>
+                <th *ngIf="columns['trnMode']">TrnMode</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let member of paginatedData">
-                <td>{{member.BillDate | date:"dd-MM-yyyy"}}</td>
-                <td>{{member.BillNo}}</td>
-                <td>{{member.VazhiDate}}</td>
-                <td>{{member.Vazhipad}}</td>
-                <td>{{member.Name}}</td>
-                <td>{{member.Star}}</td>
-                <td>{{member.Qty}}</td>
-                <td style="text-align: right;">{{member.Rate}}</td>
-                <td style="text-align: right;">{{member.Amount}}</td>
-                <td>{{member.TrnMode}}</td>
+                <td *ngIf="columns['billDate']">{{member.BillDate | date:"dd-MM-yyyy"}}</td>
+                <td *ngIf="columns['billNo']">{{member.BillNo}}</td>
+                <td *ngIf="columns['vazhiDate']">{{member.VazhiDate}}</td>
+                <td *ngIf="columns['vazhipad']">{{member.Vazhipad}}</td>
+                <td *ngIf="columns['name']">{{member.Name}}</td>
+                <td *ngIf="columns['star']">{{member.Star}}</td>
+                <td *ngIf="columns['qty']">{{member.Qty}}</td>
+                <td *ngIf="columns['rate']" style="text-align: right;">{{member.Rate}}</td>
+                <td *ngIf="columns['amount']" style="text-align: right;">{{member.Amount}}</td>
+                <td *ngIf="columns['trnMode']">{{member.TrnMode}}</td>
               </tr>
             </tbody>
           </table>

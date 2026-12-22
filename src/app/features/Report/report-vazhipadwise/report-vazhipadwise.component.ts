@@ -16,6 +16,13 @@ import { PrintreportService } from '../../../shared/service/printreport.service'
 import { SpinnerComponent } from '../../../shared/component/spinner/spinner.component';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  countVisibleKeys,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 interface ConsolidatedData {
   Vazhipad: string;
   TotalQty: number; // Renamed for clarity
@@ -27,7 +34,7 @@ interface ConsolidatedData {
   standalone: true,
   imports: [CommonModule,
     SpinnerComponent,
-HeaderComponent,TranslateModule,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent],
+HeaderComponent,TranslateModule,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent, ReportColumnPickerComponent],
   templateUrl: './report-vazhipadwise.component.html',
   styleUrls: ['./report-vazhipadwise.component.css','/src/assets/styles/report.style.css'],
 })
@@ -46,6 +53,26 @@ vazhipad:string;
   templeAddress:string|null;
   paginationState: { [key: string]: { currentPage: number; pageSize: number } } = {};
   isPrinting = false;
+  columnList: ReportColumnOption[] = [
+    { key: 'siNo', label: 'Sl No' },
+    { key: 'billNo', label: 'Bill No' },
+    { key: 'billDate', label: 'Bill Date' },
+    { key: 'vazhiDate', label: 'Vazhipad Date' },
+    { key: 'name', label: 'Name' },
+    { key: 'star', label: 'Star' },
+    { key: 'qty', label: 'Qty' },
+    { key: 'rate', label: 'Rate' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
+
+  getLeadingColspan(): number {
+    return countVisibleKeys(this.columns, ['siNo', 'billNo', 'billDate', 'vazhiDate', 'name', 'star', 'qty', 'rate']);
+  }
   constructor(private route: ActivatedRoute, private ts: TranslateService, 
     private reportPrintservice: PrintreportService
     ,
@@ -187,93 +214,70 @@ exportToExcel(): void {
   ]);
   excelData.push([]);
 
+  const allCols = [
+    { key: 'siNo', header: 'SINO', width: 8, value: (_e: any, i: number) => i + 1 },
+    { key: 'billNo', header: 'BILL NO', width: 15, value: (e: any) => e.BillNo },
+    { key: 'billDate', header: 'BILL DATE', width: 15, value: (e: any) => e.BillDate },
+    { key: 'vazhiDate', header: 'VAZHIPAD DATE', width: 15, value: (e: any) => e.VazhiDate },
+    { key: 'name', header: 'NAME', width: 25, value: (e: any) => e.Name },
+    { key: 'star', header: 'STAR', width: 15, value: (e: any) => e.Star },
+    { key: 'qty', header: 'QTY', width: 10, value: (e: any) => e.Qty },
+    { key: 'rate', header: 'RATE', width: 12, value: (e: any) => Number(e.Rate || 0) },
+    { key: 'amount', header: 'AMOUNT', width: 15, value: (e: any) => Number(e.Amount || 0) },
+  ];
+  const activeCols = allCols.filter((c) => !!this.columns[c.key]);
+  const amountIdx = activeCols.findIndex((c) => c.key === 'amount');
+  const buildTotalRow = (label: string, total: number): any[] => {
+    const row = new Array(activeCols.length).fill('');
+    if (amountIdx >= 0) {
+      if (amountIdx > 0) {
+        row[amountIdx - 1] = label;
+        row[amountIdx] = total;
+      } else {
+        row[0] = `${label}: ${total}`;
+      }
+    } else if (row.length > 0) {
+      row[0] = `${label}: ${total}`;
+    }
+    return row;
+  };
+
   /* ============== DATA ============== */
   Object.keys(this.groupedData).forEach((key: string) => {
 
     const group = this.groupedData[key];
-
-    // GROUP TITLE (Vazhipad - Prathista)
     excelData.push([key]);
 
     // TABLE HEADER
-    excelData.push([
-      'SINO',
-      'BILL NO',
-      'BILL DATE',
-      'VAZHIPAD DATE',
-      'NAME',
-      'STAR',
-      'QTY',
-      'RATE',
-      'AMOUNT'
-    ]);
+    excelData.push(activeCols.map((c) => c.header));
 
     // ROWS
     group.forEach((entry: any, index: number) => {
-      excelData.push([
-        index + 1,
-        entry.BillNo,
-        entry.BillDate,
-        entry.VazhiDate,
-        entry.Name,
-        entry.Star,
-        entry.Qty,
-        Number(entry.Rate || 0),
-        Number(entry.Amount || 0)
-      ]);
+      excelData.push(activeCols.map((c) => c.value(entry, index)));
     });
 
     // GROUP TOTAL
-    excelData.push([
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-      'TOTAL',
-      this.getTotalAmounts(group)
-    ]);
+    excelData.push(buildTotalRow('TOTAL', this.getTotalAmounts(group)));
 
     excelData.push([]);
   });
 
   /* ============== GRAND TOTAL ============== */
-  excelData.push([
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    'GRAND TOTAL',
-    this.getTotalAmount()
-  ]);
+  excelData.push(buildTotalRow('GRAND TOTAL', this.getTotalAmount()));
 
   /* ============== CREATE SHEET ============== */
   const worksheet = XLSX.utils.aoa_to_sheet(excelData);
 
   /* ============== COLUMN WIDTH ============== */
-  worksheet['!cols'] = [
-    { wch: 8 },
-    { wch: 15 },
-    { wch: 15 },
-    { wch: 15 },
-    { wch: 25 },
-    { wch: 15 },
-    { wch: 10 },
-    { wch: 12 },
-    { wch: 15 }
-  ];
+  worksheet['!cols'] = activeCols.map((c) => ({ wch: c.width }));
 
   /* ============== MERGE HEADER ============== */
+  const maxColIdx = Math.max(0, activeCols.length - 1);
   worksheet['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } },
-    { s: { r: 2, c: 0 }, e: { r: 2, c: 8 } },
-    { s: { r: 3, c: 0 }, e: { r: 3, c: 8 } }
+    { s: { r: 0, c: 0 }, e: { r: 0, c: maxColIdx } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: maxColIdx } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: maxColIdx } },
+    { s: { r: 3, c: 0 }, e: { r: 3, c: maxColIdx } }
   ];
 
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Vazhipad Report');

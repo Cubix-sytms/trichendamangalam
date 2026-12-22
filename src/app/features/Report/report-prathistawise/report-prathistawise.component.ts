@@ -20,6 +20,13 @@ import { MasterService } from '../../../services/master/master.service';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { MatIconModule } from '@angular/material/icon';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  countVisibleKeys,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 interface ConsolidatedData {
   Vazhipad: string;
   TotalQty: number; // Renamed for clarity
@@ -29,7 +36,7 @@ interface ConsolidatedData {
   standalone: true,
   imports: [CommonModule,MatIconModule,
     SpinnerComponent,
-HeaderComponent,TranslateModule,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent],
+HeaderComponent,TranslateModule,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent, ReportColumnPickerComponent],
   templateUrl: './report-prathistawise.component.html',
   styleUrls: ['./report-prathistawise.component.css','/src/assets/styles/report.style.css']
 })
@@ -47,6 +54,26 @@ pmaster:any[]=[];
   templeAddress:string|null;
   paginationState: { [key: string]: { currentPage: number; pageSize: number } } = {};
   isPrinting = false;
+  columnList: ReportColumnOption[] = [
+    { key: 'siNo', label: 'Sl No' },
+    { key: 'billNo', label: 'Bill No' },
+    { key: 'billDate', label: 'Bill Date' },
+    { key: 'vazhiDate', label: 'Vazhipad Date' },
+    { key: 'name', label: 'Name' },
+    { key: 'star', label: 'Star' },
+    { key: 'qty', label: 'Qty' },
+    { key: 'rate', label: 'Rate' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
+
+  getLeadingColspan(): number {
+    return countVisibleKeys(this.columns, ['siNo', 'billNo', 'billDate', 'vazhiDate', 'name', 'star', 'qty', 'rate']);
+  }
   constructor(private route: ActivatedRoute, private ts: TranslateService, 
     private reportPrintservice: PrintreportService,private masterService:MasterService
     ,
@@ -244,6 +271,34 @@ exportToExcel(): void {
   ]);
   excelData.push([]);
 
+  const allCols = [
+    { key: 'siNo', header: 'SI No', width: 8, value: (_e: any, i: number) => i + 1 },
+    { key: 'billNo', header: 'Bill No', width: 12, value: (e: any) => e.BillNo },
+    { key: 'billDate', header: 'Bill Date', width: 15, value: (e: any) => e.BillDate },
+    { key: 'vazhiDate', header: 'Vazhipad Date', width: 15, value: (e: any) => e.VazhiDate },
+    { key: 'name', header: 'Name', width: 28, value: (e: any) => e.Name },
+    { key: 'star', header: 'Star', width: 15, value: (e: any) => e.Star },
+    { key: 'qty', header: 'Quantity', width: 10, value: (e: any) => e.Qty },
+    { key: 'rate', header: 'Rate', width: 12, value: (e: any) => e.Rate },
+    { key: 'amount', header: 'Amount', width: 15, value: (e: any) => e.Amount },
+  ];
+  const activeCols = allCols.filter((c) => !!this.columns[c.key]);
+  const amountIdx = activeCols.findIndex((c) => c.key === 'amount');
+  const buildTotalRow = (label: string, total: number): any[] => {
+    const row = new Array(activeCols.length).fill('');
+    if (amountIdx >= 0) {
+      if (amountIdx > 0) {
+        row[amountIdx - 1] = label;
+        row[amountIdx] = total;
+      } else {
+        row[0] = `${label}: ${total}`;
+      }
+    } else if (row.length > 0) {
+      row[0] = `${label}: ${total}`;
+    }
+    return row;
+  };
+
   // ==========================================
   // GROUPED DATA
   // ==========================================
@@ -256,45 +311,15 @@ exportToExcel(): void {
     excelData.push([groupName]);
 
     // Column Header
-    excelData.push([
-      'SI No',
-      'Bill No',
-      'Bill Date',
-      'Vazhipad Date',
-      'Name',
-      'Star',
-      'Quantity',
-      'Rate',
-      'Amount'
-    ]);
+    excelData.push(activeCols.map((c) => c.header));
 
     // Rows
     rows.forEach((entry: any, index: number) => {
-      excelData.push([
-        index + 1,
-        entry.BillNo,
-        entry.BillDate,
-        entry.VazhiDate,
-        entry.Name,
-        entry.Star,
-        entry.Qty,
-        entry.Rate,
-        entry.Amount
-      ]);
+      excelData.push(activeCols.map((c) => c.value(entry, index)));
     });
 
     // Group Total
-    excelData.push([
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-      '',
-      'Total',
-      this.getTotalAmounts(rows)
-    ]);
+    excelData.push(buildTotalRow('Total', this.getTotalAmounts(rows)));
 
     excelData.push([]);
   });
@@ -302,34 +327,14 @@ exportToExcel(): void {
   // ==========================================
   // GRAND TOTAL
   // ==========================================
-  excelData.push([
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    'Grand Total',
-    this.getTotalAmount()
-  ]);
+  excelData.push(buildTotalRow('Grand Total', this.getTotalAmount()));
 
   // ==========================================
   // CREATE SHEET
   // ==========================================
   const worksheet = XLSX.utils.aoa_to_sheet(excelData);
 
-  worksheet['!cols'] = [
-    { wch: 8 },   // SI No
-    { wch: 12 },  // Bill No
-    { wch: 15 },  // Bill Date
-    { wch: 15 },  // Vazhipad Date
-    { wch: 28 },  // Name
-    { wch: 15 },  // Star
-    { wch: 10 },  // Qty
-    { wch: 12 },  // Rate
-    { wch: 15 }   // Amount
-  ];
+  worksheet['!cols'] = activeCols.map((c) => ({ wch: c.width }));
 
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Prathistawise Report');
 

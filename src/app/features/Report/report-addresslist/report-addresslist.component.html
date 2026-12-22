@@ -11,6 +11,11 @@
     <button mat-icon-button matTooltip="Export to Spreadsheet" >
         <span class="material-icons">grid_view</span>
     </button>
+    <app-report-column-picker
+      [columnList]="columnList"
+      [columns]="columns"
+      (columnToggle)="toggleColumn($event)"
+    ></app-report-column-picker>
 </div>
 
 <div class="report-table">

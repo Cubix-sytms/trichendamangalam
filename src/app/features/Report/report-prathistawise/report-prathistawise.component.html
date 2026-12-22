@@ -15,6 +15,11 @@
      <button mat-icon-button matTooltip="Export to Excel" (click)="exportToExcel()">
       <mat-icon>grid_on</mat-icon>
     </button>
+    <app-report-column-picker
+      [columnList]="columnList"
+      [columns]="columns"
+      (columnToggle)="toggleColumn($event)"
+    ></app-report-column-picker>
   </div>
 
   <div id="print-section">
@@ -46,53 +51,53 @@
           <table>
             <thead>
               <tr>
-                <th>
+                <th *ngIf="columns['siNo']">
                   {{ "Report Name.SINO" | translate }}
                 </th>
-                <th>{{ "BILL NO" | translate }}</th>
-                <th>{{ "BILLDATE" | translate }}</th>
-                <th>{{ "Report Name.VAZHIPAD DATE" | translate }}</th>
+                <th *ngIf="columns['billNo']">{{ "BILL NO" | translate }}</th>
+                <th *ngIf="columns['billDate']">{{ "BILLDATE" | translate }}</th>
+                <th *ngIf="columns['vazhiDate']">{{ "Report Name.VAZHIPAD DATE" | translate }}</th>
 
-                <th>
+                <th *ngIf="columns['name']">
                   {{ "NAME" | translate }}
                 </th>
-                <th>
+                <th *ngIf="columns['star']">
                   {{ "STAR" | translate }}
                 </th>
-                <th>
+                <th *ngIf="columns['qty']">
                   {{ "QUANTITY" | translate }}
                 </th>
-                <th class="number">{{ "RATE" | translate }}</th>
-                <th class="number">{{ "AMOUNT" | translate }}</th>
+                <th *ngIf="columns['rate']" class="number">{{ "RATE" | translate }}</th>
+                <th *ngIf="columns['amount']" class="number">{{ "AMOUNT" | translate }}</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let entry of getPaginatedGroup(group.key, group.value); let i = index">
-                <td>{{ isPrinting ? (i + 1) : ((getGroupPagination(group.key).currentPage - 1) * getGroupPagination(group.key).pageSize + i + 1) }}</td>
-                <td>{{ entry.BillNo }}</td>
-                <td>{{ entry.BillDate }}</td>
-                <td>{{ entry.VazhiDate }}</td>
-                <td>
+                <td *ngIf="columns['siNo']">{{ isPrinting ? (i + 1) : ((getGroupPagination(group.key).currentPage - 1) * getGroupPagination(group.key).pageSize + i + 1) }}</td>
+                <td *ngIf="columns['billNo']">{{ entry.BillNo }}</td>
+                <td *ngIf="columns['billDate']">{{ entry.BillDate }}</td>
+                <td *ngIf="columns['vazhiDate']">{{ entry.VazhiDate }}</td>
+                <td *ngIf="columns['name']">
                   {{ entry.Name }}
                   <ng-container *ngIf="entry.Name2"><br>{{ entry.Name2 }}</ng-container>
                   <ng-container *ngIf="entry.Name3"><br>{{ entry.Name3 }}</ng-container>
                 </td>
-                <td>
+                <td *ngIf="columns['star']">
                   {{ entry.Star }}
                   <ng-container *ngIf="entry.Star2"><br>{{ entry.Star2 }}</ng-container>
                   <ng-container *ngIf="entry.Star3"><br>{{ entry.Star3 }}</ng-container>
                 </td>
-                <td class="qty">
+                <td *ngIf="columns['qty']" class="qty">
                   {{ entry.Qty }}
                 </td>
-                <td class="number">{{ entry.Rate | number : "1.2-2" }}</td>
-                <td class="number">{{ entry.Amount | number : "1.2-2" }}</td>
+                <td *ngIf="columns['rate']" class="number">{{ entry.Rate | number : "1.2-2" }}</td>
+                <td *ngIf="columns['amount']" class="number">{{ entry.Amount | number : "1.2-2" }}</td>
               </tr>
-              <tr>
-                <td class="total" colspan="8">
+              <tr *ngIf="getLeadingColspan() > 0 || columns['amount']">
+                <td *ngIf="getLeadingColspan() > 0" class="total" [attr.colspan]="getLeadingColspan()">
                   {{ "Report Name.TOTAL" | translate }}
                 </td>
-                <td class="total">
+                <td *ngIf="columns['amount']" class="total">
                   {{ getTotalAmounts(group.value) | number : "1.2-2" }}
                 </td>
               </tr>

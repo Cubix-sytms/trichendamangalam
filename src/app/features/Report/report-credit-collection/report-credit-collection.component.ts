@@ -15,10 +15,17 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  countVisibleKeys,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-report-credit-collection',
   standalone: true,
-  imports: [CommonModule,TranslateModule,MatTableModule,MatPaginatorModule,HeaderComponent,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent],
+  imports: [CommonModule,TranslateModule,MatTableModule,MatPaginatorModule,HeaderComponent,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent, ReportColumnPickerComponent],
   templateUrl: './report-credit-collection.component.html',
   styleUrls: ['./report-credit-collection.component.css','/src/assets/styles/report.style.css'],
 })
@@ -41,6 +48,27 @@ export class ReportCreditCollectionComponent {
   lang:string|null;
   templeName:string|null;
   templeAddress:string|null;
+  columnList: ReportColumnOption[] = [
+    { key: 'billNo', label: 'Bill No' },
+    { key: 'billDate', label: 'Bill Date' },
+    { key: 'vazhipad', label: 'Vazhipad' },
+    { key: 'name', label: 'Name' },
+    { key: 'mobile', label: 'Mobile No.' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
+
+  getLeadingColspan(): number {
+    return countVisibleKeys(this.columns, ['billNo', 'billDate', 'vazhipad', 'name', 'mobile']);
+  }
+
+  getVisibleColumnCount(): number {
+    return countVisibleKeys(this.columns, this.columnList.map((c) => c.key));
+  }
   constructor(private route: ActivatedRoute, private ts: TranslateService, private service: ReportService,private router: Router, private cdr: ChangeDetectorRef) {
     this.lang=localStorage.getItem('Language');
     this.templeName = localStorage.getItem('TempleName') || 'Default Temple Name';
@@ -452,48 +480,49 @@ exportToExcel(): void {
   ]);
   sheetData.push([]);
 
+  const allCols = [
+    { key: 'billNo', header: 'Bill No', width: 15, value: (item: any) => item.BillNo },
+    { key: 'billDate', header: 'Bill Date', width: 15, value: (item: any) => item.BillDate },
+    { key: 'vazhipad', header: 'Vazhipad', width: 25, value: (item: any) => item.Vazhipad },
+    { key: 'name', header: 'Name', width: 25, value: (item: any) => item.Name },
+    { key: 'mobile', header: 'Mobile No', width: 18, value: (item: any) => item.MobileNo },
+    { key: 'amount', header: 'Amount', width: 15, value: (item: any) => item.Amount },
+  ];
+  const activeCols = allCols.filter((c) => !!this.columns[c.key]);
+  const amountIdx = activeCols.findIndex((c) => c.key === 'amount');
+  const maxColIdx = Math.max(0, activeCols.length - 1);
+
   // ===== TABLE HEADER =====
-  sheetData.push([
-    'Bill No',
-    'Bill Date',
-    'Vazhipad',
-    'Name',
-    'Mobile No',
-    'Amount'
-  ]);
+  sheetData.push(activeCols.map((c) => c.header));
 
   // ===== TABLE DATA =====
   this.data.forEach((item: any) => {
-    sheetData.push([
-      item.BillNo,
-      item.BillDate,
-      item.Vazhipad,
-      item.Name,
-      item.MobileNo,
-      item.Amount
-    ]);
+    sheetData.push(activeCols.map((c) => c.value(item)));
   });
 
   // ===== GRAND TOTAL =====
   sheetData.push([]);
-  sheetData.push([
-    '',
-    '',
-    '',
-    '',
-    'Grand Total',
-    this.getTotalAmount()
-  ]);
+  const totalRow = new Array(activeCols.length).fill('');
+  const totalVal = this.getTotalAmount();
+  if (amountIdx > 0) {
+    totalRow[amountIdx - 1] = 'Grand Total';
+    totalRow[amountIdx] = totalVal;
+  } else if (amountIdx === 0) {
+    totalRow[0] = `Grand Total: ${totalVal}`;
+  } else if (totalRow.length > 0) {
+    totalRow[0] = `Grand Total: ${totalVal}`;
+  }
+  sheetData.push(totalRow);
 
   // ===== CREATE SHEET =====
   const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(sheetData);
 
   // ===== MERGE HEADER =====
   worksheet['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
-    { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } },
-    { s: { r: 3, c: 0 }, e: { r: 3, c: 5 } }
+    { s: { r: 0, c: 0 }, e: { r: 0, c: maxColIdx } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: maxColIdx } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: maxColIdx } },
+    { s: { r: 3, c: 0 }, e: { r: 3, c: maxColIdx } }
   ];
 
   // ===== HEADER STYLE =====
@@ -514,31 +543,27 @@ exportToExcel(): void {
 
   const headerRowIndex = 5;
 
-  for (let col = 0; col < 6; col++) {
+  for (let col = 0; col < activeCols.length; col++) {
     const addr = XLSX.utils.encode_cell({ r: headerRowIndex, c: col });
     if (worksheet[addr]) worksheet[addr].s = tableHeaderStyle;
   }
 
   // ===== AMOUNT ALIGN RIGHT =====
-  Object.keys(worksheet).forEach(cell => {
-    if (cell.startsWith('F') && cell !== 'F6') {
-      if (worksheet[cell]) {
-        worksheet[cell].s = {
-          alignment: { horizontal: 'right' }
-        };
+  const amountColLetter = amountIdx >= 0 ? XLSX.utils.encode_col(amountIdx) : '';
+  if (amountColLetter) {
+    Object.keys(worksheet).forEach(cell => {
+      if (cell.startsWith(amountColLetter) && cell !== `${amountColLetter}6`) {
+        if (worksheet[cell]) {
+          worksheet[cell].s = {
+            alignment: { horizontal: 'right' }
+          };
+        }
       }
-    }
-  });
+    });
+  }
 
   // ===== COLUMN WIDTH =====
-  worksheet['!cols'] = [
-    { wch: 15 },
-    { wch: 15 },
-    { wch: 25 },
-    { wch: 25 },
-    { wch: 18 },
-    { wch: 15 }
-  ];
+  worksheet['!cols'] = activeCols.map((c) => ({ wch: c.width }));
 
   // ===== ADD SHEET =====
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Credit Collection');

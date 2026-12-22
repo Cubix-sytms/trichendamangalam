@@ -19,6 +19,12 @@ import { MasterService } from '../../../services/master/master.service';
 import { forkJoin } from 'rxjs';
 import { SpinnerComponent } from '../../../shared/component/spinner/spinner.component';
 import { PrintreportService } from '../../../shared/service/printreport.service';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-members-list',
   standalone: true,
@@ -29,6 +35,7 @@ import { PrintreportService } from '../../../shared/service/printreport.service'
     HeaderComponent,
     SpinnerComponent,
     ReportPaginationComponent,
+    ReportColumnPickerComponent,
     MatTooltipModule,MatFormFieldModule,TranslateModule, MatInputModule,
   ],
   templateUrl: './members-list.component.html',
@@ -51,6 +58,19 @@ loading:boolean=false;
   templeAddress:string|null;
   nakshatham: any[];
   VMList: any[] = [];
+  columnList: ReportColumnOption[] = [
+    { key: 'siNo', label: 'Sl No' },
+    { key: 'memberId', label: 'Member ID' },
+    { key: 'nameAddress', label: 'Name & Address' },
+    { key: 'relativeDetails', label: 'Relative Details' },
+    { key: 'amount', label: 'Amount' },
+    { key: 'purpose', label: 'Purpose' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
   constructor(
     private route: ActivatedRoute,
     private service: ReportService,

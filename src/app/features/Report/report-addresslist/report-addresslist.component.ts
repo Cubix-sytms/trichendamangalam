@@ -10,10 +10,16 @@ import { HeaderComponent } from '../../../core/layout/header/header.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Location } from '@angular/common';
 import autoTable from 'jspdf-autotable';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-report-addresslist',
   standalone: true,
-  imports: [CommonModule,MatTableModule,MatPaginatorModule,HeaderComponent,MatTooltipModule],
+  imports: [CommonModule,MatTableModule,MatPaginatorModule,HeaderComponent,MatTooltipModule,ReportColumnPickerComponent],
   templateUrl: './report-addresslist.component.html',
   styleUrl: './report-addresslist.component.css'
 })
@@ -28,6 +34,26 @@ export class ReportAddresslistComponent {
   data:ReportData[]=[];
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   groupedData: { [key: string]: ReportData[] } = {};
+  columnList: ReportColumnOption[] = [
+    { key: 'BillNo', label: 'Bill No' },
+    { key: 'BillDate', label: 'Bill Date' },
+    { key: 'Prathista', label: 'Prathista' },
+    { key: 'Vazhipad', label: 'Vazhipad' },
+    { key: 'Name', label: 'Name' },
+    { key: 'Star', label: 'Star' },
+    { key: 'Qty', label: 'Qty' },
+    { key: 'Rate', label: 'Rate' },
+    { key: 'Amount', label: 'Amount' },
+    { key: 'VazhiDate', label: 'Vazhi Date' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+    this.displayedColumns = this.columnList
+      .filter((col) => !!this.columns[col.key])
+      .map((col) => col.key);
+  }
   constructor(private route: ActivatedRoute, private service: ReportService,private router: Router) {}
 
   ngOnInit(): void {

@@ -22,6 +22,12 @@ import { PrintreportService } from '../../../shared/service/printreport.service'
 import { SpinnerComponent } from '../../../shared/component/spinner/spinner.component';
 import { VihidhamMaster } from '../../../models/vihidham-master.model';
 import { MasterService } from '../../../services/master/master.service';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-vihidhamlist',
   standalone: true,
@@ -35,7 +41,8 @@ import { MasterService } from '../../../services/master/master.service';
     MatInputModule,
     TranslateModule ,
     SpinnerComponent,
-    ReportPaginationComponent
+    ReportPaginationComponent,
+    ReportColumnPickerComponent
   ],
   templateUrl: './vihidhamlist.component.html',
   styleUrls: ['./vihidhamlist.component.css','/src/assets/styles/report.style.css']
@@ -58,6 +65,18 @@ export class VihidhamlistComponent {
   isPrinting = false;
   checkBillingVazjipad:boolean=false;
   Vmaster:any[]=[];
+  columnList: ReportColumnOption[] = [
+    { key: 'vazhipad', label: 'Vazhipad' },
+    { key: 'vihidhamType', label: 'Vihidham Type' },
+    { key: 'rate', label: 'Rate' },
+    { key: 'fromDate', label: 'From date' },
+    { key: 'toDate', label: 'To date' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
   constructor(
     private router: Router,
     

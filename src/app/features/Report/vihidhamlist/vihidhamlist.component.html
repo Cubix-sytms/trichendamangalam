@@ -10,6 +10,11 @@
   <button mat-icon-button matTooltip="Make PDF" (click)="generatePDF()">
     <span class="material-icons">print</span>
   </button>
+  <app-report-column-picker
+    [columnList]="columnList"
+    [columns]="columns"
+    (columnToggle)="toggleColumn($event)"
+  ></app-report-column-picker>
   <!-- <button mat-icon-button matTooltip="Export to Spreadsheet" >
         <span class="material-icons">grid_view</span>
     </button> -->
@@ -48,21 +53,21 @@
           <!-- <th>{{ "BILL NO" | translate }}</th>
           <th>{{ "BILLDATE" | translate }}</th>
           <th>{{ "Counter" | translate}}</th> -->
-          <th>Vazhipad</th>
+          <th *ngIf="columns['vazhipad']">Vazhipad</th>
 
-          <th >Vihidham Type</th>   
-                              <th class="number" >Rate</th>
-                              <th >From date</th>
-                              <th >To date</th>
+          <th *ngIf="columns['vihidhamType']">Vihidham Type</th>   
+                              <th *ngIf="columns['rate']" class="number" >Rate</th>
+                              <th *ngIf="columns['fromDate']" >From date</th>
+                              <th *ngIf="columns['toDate']" >To date</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let data of paginatedData">
-            <td >{{getVazhipadNameById(data.VazhId)}}</td>
-            <td >{{data.VC_Name}}</td>
-            <td >{{data.Rate}}</td>
-            <td>{{data.FDate | date:'dd-MM-yyyy' }}</td>
-            <td>{{data.ToDate  | date:'dd-MM-yyyy' }}</td>
+            <td *ngIf="columns['vazhipad']">{{getVazhipadNameById(data.VazhId)}}</td>
+            <td *ngIf="columns['vihidhamType']">{{data.VC_Name}}</td>
+            <td *ngIf="columns['rate']">{{data.Rate}}</td>
+            <td *ngIf="columns['fromDate']">{{data.FDate | date:'dd-MM-yyyy' }}</td>
+            <td *ngIf="columns['toDate']">{{data.ToDate  | date:'dd-MM-yyyy' }}</td>
         </tr>  
       </tbody>
     </table>

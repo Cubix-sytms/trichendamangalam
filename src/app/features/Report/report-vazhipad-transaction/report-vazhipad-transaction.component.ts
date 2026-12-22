@@ -16,12 +16,19 @@ import { PrintreportService } from '../../../shared/service/printreport.service'
 import { SpinnerComponent } from '../../../shared/component/spinner/spinner.component';
 import { MasterService } from '../../../services/master/master.service';
 import { Vmaster } from '../../../models/vmaster.model';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  countVisibleKeys,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-report-vazhipad-transaction',
   standalone: true,
   imports: [CommonModule,
     SpinnerComponent,
-    HeaderComponent,TranslateModule,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent],
+    HeaderComponent,TranslateModule,MatTooltipModule,MatFormFieldModule, MatInputModule, ReportPaginationComponent, ReportColumnPickerComponent],
   templateUrl: './report-vazhipad-transaction.component.html',
   styleUrls: ['./report-vazhipad-transaction.component.css','/src/assets/styles/report.style.css'],
 })
@@ -41,6 +48,26 @@ vazhipad:string;
   Vmaster: Vmaster[] = [];
   paginationState: { [key: string]: { currentPage: number; pageSize: number } } = {};
   isPrinting = false;
+  columnList: ReportColumnOption[] = [
+    { key: 'siNo', label: 'Sl No' },
+    { key: 'billNo', label: 'Bill No' },
+    { key: 'billDate', label: 'Bill Date' },
+    { key: 'vazhiDate', label: 'Vazhipad Date' },
+    { key: 'name', label: 'Name' },
+    { key: 'star', label: 'Star' },
+    { key: 'qty', label: 'Qty' },
+    { key: 'rate', label: 'Rate' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
+
+  getLeadingColspan(): number {
+    return countVisibleKeys(this.columns, ['siNo', 'billNo', 'billDate', 'vazhiDate', 'name', 'star', 'qty', 'rate']);
+  }
   
    private masterService = inject(MasterService);
   constructor(private route: ActivatedRoute, private ts: TranslateService, 

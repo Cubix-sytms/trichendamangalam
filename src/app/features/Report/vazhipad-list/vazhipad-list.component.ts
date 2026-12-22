@@ -9,10 +9,17 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  countVisibleKeys,
+  initColumnState,
+  toggleColumnKey,
+} from '../shared/report-column-picker/report-column-picker.component';
 @Component({
   selector: 'app-vazhipad-list',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, SpinnerComponent, TranslateModule, ReportPaginationComponent],
+  imports: [CommonModule, HeaderComponent, SpinnerComponent, TranslateModule, ReportPaginationComponent, ReportColumnPickerComponent],
   templateUrl: './vazhipad-list.component.html',
   styleUrl: './vazhipad-list.component.css',
 })
@@ -29,6 +36,31 @@ export class VazhipadListComponent {
   currentPage = 1;
   pageSize = 10;
   isPrinting = false;
+  columnList: ReportColumnOption[] = [
+    { key: 'siNo', label: 'Sl No' },
+    { key: 'code', label: 'Code' },
+    { key: 'vazhipad', label: 'Vazhipad' },
+    { key: 'amount', label: 'Amount' },
+    { key: 'active', label: 'Active' },
+    { key: 'blocking', label: 'Blocking' },
+    { key: 'booking', label: 'Booking' },
+    { key: 'seasonal', label: 'Seasonal' },
+    { key: 'special', label: 'Special' },
+    { key: 'receipt', label: 'Receipt' },
+    { key: 'multiName', label: 'MultiName' },
+    { key: 'description', label: 'Description' },
+    { key: 'rateChange', label: 'Rate-Change' },
+    { key: 'sms', label: 'SMS' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
+
+  getVisibleColumnCount(): number {
+    return countVisibleKeys(this.columns, this.columnList.map((c) => c.key));
+  }
   constructor(
     private service: MasterService,
     private router: Router,
@@ -232,9 +264,33 @@ export class VazhipadListComponent {
   }
 
   private convertToCSV(data: any[]) {
-    const header = Object.keys(data[0]).join(','); // Create CSV header
-    const rows = data.map((item) => Object.values(item).join(',')); // Create CSV rows
-    return [header, ...rows].join('\n'); // Combine header and rows with line breaks
+    if (!data || data.length === 0) {
+      return '';
+    }
+    const colExtractors: Record<string, (item: any, idx: number) => any> = {
+      siNo: (_item, idx) => idx + 1,
+      code: (item) => item.VM_Code,
+      vazhipad: (item) => (this.lang === 'en' ? item.VM_Name : item.VM_RName),
+      amount: (item) => item.VM_Amt,
+      active: (item) => item.VM_Active,
+      blocking: (item) => item.VM_Blocking,
+      booking: (item) => item.VM_Booking,
+      seasonal: (item) => item.VM_Seasonal,
+      special: (item) => item.VM_Special,
+      receipt: (item) => item.VM_Receipt,
+      multiName: (item) => item.VM_MultiName,
+      description: (item) => item.VM_Description,
+      rateChange: (item) => item.VM_Rate_Change,
+      sms: (item) => item.VM_SMS,
+    };
+    const activeCols = this.columnList.filter((c) => !!this.columns[c.key]);
+    const escapeCsv = (val: any) => {
+      const s = val === null || val === undefined ? '' : String(val);
+      return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = activeCols.map((c) => escapeCsv(c.label)).join(',');
+    const rows = data.map((item, idx) => activeCols.map((c) => escapeCsv(colExtractors[c.key]?.(item, idx))).join(','));
+    return [header, ...rows].join('\n');
   }
 
   private formatDate(date: Date) {

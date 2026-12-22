@@ -6,11 +6,17 @@ import { MasterService } from '../../../../services/master/master.service';
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
+import {
+  ReportColumnOption,
+  ReportColumnPickerComponent,
+  initColumnState,
+  toggleColumnKey,
+} from '../../shared/report-column-picker/report-column-picker.component';
 
 @Component({
   selector: 'app-allvazhipadlist',
   standalone: true,
-  imports: [HeaderComponent, SpinnerComponent, CommonModule,TranslateModule],
+  imports: [HeaderComponent, SpinnerComponent, CommonModule, TranslateModule, ReportColumnPickerComponent],
   templateUrl: './allvazhipadlist.component.html',
   styleUrl: './allvazhipadlist.component.css',
 })
@@ -21,6 +27,17 @@ export class AllvazhipadlistComponent implements OnInit {
   lang:string|null;
   templeName:string|null;
   templeAddress:string|null;
+  columnList: ReportColumnOption[] = [
+    { key: 'siNo', label: 'Sl No' },
+    { key: 'code', label: 'Vazhipad Code' },
+    { key: 'name', label: 'Vazhipad Name' },
+    { key: 'amount', label: 'Amount' },
+  ];
+  columns: Record<string, boolean> = initColumnState(this.columnList);
+
+  toggleColumn(key: string): void {
+    toggleColumnKey(this.columns, key);
+  }
   
   constructor(private service: MasterService,private ts: TranslateService, private router:Router ) {
 
