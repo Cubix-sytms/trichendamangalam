@@ -1,4 +1,4 @@
-import { Component, inject, Inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, Inject, OnInit } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import {
   MAT_DIALOG_DATA,
@@ -192,6 +192,7 @@ export class EndowmentBillingComponent {
   isLockedShow:boolean=false;
   private receiptPrintService = inject(ReceiptPrintService);
   private readonly masterservice = inject(MasterService);
+  private readonly destroyRef = inject(DestroyRef);
   constructor(
     public dialog: MatDialog,
     private fb: FormBuilder,
@@ -204,22 +205,18 @@ export class EndowmentBillingComponent {
     this.printerLayOut = localStorage.getItem('Printer');
     this.templeName = localStorage.getItem('TempleName');
     this.templeAddress = localStorage.getItem('Address');
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.masterservice.getCachedLogo();
     this.name = localStorage.getItem('name');
     this.role = localStorage.getItem('Role');
-
-    if (this.logo) {
-      if (
-        this.logo.startsWith('data:image') ||
-        this.logo.startsWith('http://') ||
-        this.logo.startsWith('https://')
-      ) {
-        this.templeLogoUrl = this.logo;
-      } else {
-        this.templeLogoUrl =
-          window.location.origin + `/assets/images/${this.logo}`;
-      }
-    }
+    this.templeLogoUrl = this.masterservice.formatLogoUrl(this.logo, 'assets/images/temple-logo.jpeg');
+    this.masterservice.syncLogo(
+      this.destroyRef,
+      (rawLogo, resolvedUrl) => {
+        this.logo = rawLogo;
+        this.templeLogoUrl = resolvedUrl;
+      },
+      'assets/images/temple-logo.jpeg'
+    );
     const userLang = navigator.language || 'en';
     const languageCode = userLang.split('-')[0];
     this.ts.setDefaultLang(languageCode);

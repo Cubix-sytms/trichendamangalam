@@ -1,6 +1,6 @@
 import { NameTransliterationDirective } from '../../../shared/directives/name-transliteration.directive';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -75,6 +75,7 @@ export class DevoteeFeeCollectionComponent implements OnInit {
   CounterId: string | null = '';
   logo: string | null = '';
 noDataFound: boolean = false;
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private ts: TranslateService,
@@ -98,7 +99,10 @@ noDataFound: boolean = false;
     this.role = localStorage.getItem('Role');
 
     this.billNumberFormatDate = this.getCurrentDateMMYY();
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.masterService.getCachedLogo();
+    this.masterService.syncLogo(this.destroyRef, (rawLogo) => {
+      this.logo = rawLogo;
+    });
 
     this.today = new Date();
     this.todayDate = this.getLocalIsoDate(this.today);

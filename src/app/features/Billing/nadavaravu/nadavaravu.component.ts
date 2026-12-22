@@ -1,5 +1,5 @@
 import { ItemMaster } from '../../../models/item-master.model';
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -65,6 +65,7 @@ export class NadavaravuComponent implements OnInit {
   printerLayOut: string | null;
   selectedAmount: number | null | undefined = null;
   imageUrls = window.location.origin + '/assets/images/temple-logo.jpeg';
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private fb: FormBuilder,
@@ -85,20 +86,17 @@ export class NadavaravuComponent implements OnInit {
     this.CounterId = localStorage.getItem('counterId');
     this.templeName = localStorage.getItem('TempleName');
     this.templeAddress = localStorage.getItem('Address');
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.service.getCachedLogo();
     this.name = localStorage.getItem('name');
-
-    if (this.logo) {
-      if (
-        this.logo.startsWith('data:image') ||
-        this.logo.startsWith('http://') ||
-        this.logo.startsWith('https://')
-      ) {
-        this.templeLogoUrl = this.logo;
-      } else {
-        this.templeLogoUrl = `assets/images/${this.logo}`;
-      }
-    }
+    this.templeLogoUrl = this.service.formatLogoUrl(this.logo, 'assets/images/temple-logo.jpeg');
+    this.service.syncLogo(
+      this.destroyRef,
+      (rawLogo, resolvedUrl) => {
+        this.logo = rawLogo;
+        this.templeLogoUrl = resolvedUrl;
+      },
+      'assets/images/temple-logo.jpeg'
+    );
     this.nadavaravForm = this.fb.group({
       BillNo: [''],
       Name: ['', [Validators.required]],

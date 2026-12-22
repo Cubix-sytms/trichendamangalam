@@ -18,7 +18,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatBadgeModule } from '@angular/material/badge';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { MenuComponent } from '../menu/menu.component';
 import { ChangePasswordComponent } from '../../auth/change-password/change-password.component';
@@ -67,42 +67,20 @@ private cdr = inject(ChangeDetectorRef);
 
   // ================= INIT =================
   ngOnInit(): void {
-    const cached = localStorage.getItem('Logo');
-    if (cached) {
-      this.logo = cached;
-    }
+    this.logo = this.masterService.getCachedLogo();
     this.masterService.logo$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((logo) => {
-        if (logo) {
-          this.logo = logo;
-          this.cdr.markForCheck();
-        }
+        this.logo = this.masterService.isValidLogo(logo) ? logo : this.masterService.getCachedLogo();
+        this.cdr.markForCheck();
       });
     this.loadInitialData();
   }
   getlogo(): string {
-    const cached = localStorage.getItem('Logo');
-    const logoVal = (cached && cached !== 'null' && cached !== 'undefined' && cached.trim() !== '')
-      ? cached
-      : this.logo;
-
-    if (!logoVal || logoVal === 'null' || logoVal === 'undefined') {
-      return 'assets/images/temple-logo.jpeg';
-    }
-    const cleanLogo = logoVal.trim();
-    if (
-      cleanLogo.startsWith('data:image') ||
-      cleanLogo.startsWith('http://') ||
-      cleanLogo.startsWith('https://') ||
-      cleanLogo.startsWith('assets/')
-    ) {
-      return cleanLogo;
-    }
-    if (cleanLogo === 'temple-logo.jpeg' || cleanLogo === 'temple-logoi.png' || cleanLogo.startsWith('temple')) {
-      return `assets/images/${cleanLogo}`;
-    }
-    return `${window.location.origin}/apis/TempleLogo/${cleanLogo}`;
+    const logoVal = this.masterService.isValidLogo(this.logo)
+      ? this.logo
+      : this.masterService.getCachedLogo();
+    return this.masterService.formatLogoUrl(logoVal, 'assets/images/temple-logo.jpeg');
   }
   // ================= PERFORMANCE LOAD =================
   private loadInitialData(): void {
@@ -120,35 +98,27 @@ private cdr = inject(ChangeDetectorRef);
     };
 
     forkJoin({
-      dates: this.masterService.getMaster(datePayload),
-      notifications: this.masterService.getMaster(notificationPayload),
-      settings: this.masterService.settingsData(),
+      dates: this.masterService.getMaster(datePayload).pipe(catchError(() => of(null))),
+      notifications: this.masterService.getMaster(notificationPayload).pipe(catchError(() => of(null))),
+      settings: this.masterService.settingsData().pipe(catchError(() => of(null))),
     })
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe({
       next: ({ dates, notifications, settings }) => {
-        if (settings?.length) {
-          const res = settings[0];
-          const cached = localStorage.getItem('Logo');
-          const logoVal = res.logo || (res as any).Logo;
-          if (cached && cached !== 'null' && cached !== 'undefined' && cached.trim() !== '') {
-            this.logo = cached;
-            this.masterService.setLogo(cached);
-          } else if (logoVal) {
-            this.logo = logoVal;
-            localStorage.setItem('Logo', this.logo);
-            this.masterService.setLogo(this.logo);
-            this.masterService.cacheLogoAsBase64(this.getlogo());
-          }
+        if (settings) {
+          const item = Array.isArray(settings) ? settings[0] : settings;
+          this.logo = this.masterService.applySettingsLogo(item);
 
           const cachedName = localStorage.getItem('TempleName');
-          const nameVal = res.Name || (res as any).templeName;
-          if (cachedName && cachedName !== 'null' && cachedName !== 'undefined' && cachedName.trim() !== '') {
-            this.templeName = cachedName;
-          } else if (nameVal) {
+          const nameVal = item?.Name || (item as any)?.templeName;
+          if (nameVal) {
             this.templeName = nameVal;
             localStorage.setItem('TempleName', this.templeName);
+          } else if (cachedName && cachedName !== 'null' && cachedName !== 'undefined' && cachedName.trim() !== '') {
+            this.templeName = cachedName;
           }
+        } else {
+          this.logo = this.masterService.getFallbackLogo();
         }
 
         // Dates
@@ -166,7 +136,7 @@ private cdr = inject(ChangeDetectorRef);
       },
       error: (err) => {
         console.error('Header load failed', err);
-        this.logo = localStorage.getItem('Logo') ?? '';
+        this.logo = this.masterService.getFallbackLogo();
         this.templeName = localStorage.getItem('TempleName') ?? '';
         this.cdr.markForCheck();
       },

@@ -1,5 +1,5 @@
 import { NameTransliterationDirective } from '../../../shared/directives/name-transliteration.directive';
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
@@ -68,6 +68,7 @@ export class CreditcollectionComponent {
   isSubmitting: boolean = false;
   allData: any[] = [];
   hasFilteredData: boolean = false;
+  private destroyRef = inject(DestroyRef);
   constructor(
     private service: MasterService,
     private fb: FormBuilder,
@@ -86,7 +87,10 @@ export class CreditcollectionComponent {
     this.CounterId = localStorage.getItem('counterId');
     this.printerLayOut = localStorage.getItem('Printer');
     this.name = localStorage.getItem('name');
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.service.getCachedLogo();
+    this.service.syncLogo(this.destroyRef, (rawLogo) => {
+      this.logo = rawLogo;
+    });
     this.CreditForm = this.fb.group({
       BillNo: ['',],
       Name: ['', [Validators.required]],

@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, DestroyRef, Inject, inject } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import {
   MAT_DIALOG_DATA,
@@ -42,9 +42,8 @@ export class OnlineNotificationPopupComponent {
   templeName: string | null = '';
   templeAddress: string | null = '';
   logo: string | null;
-  // counterId: string | null = '';
-  // name: string | null;
   today = new Date();
+  private destroyRef = inject(DestroyRef);
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
     private dialogRef: MatDialogRef<OnlineNotificationPopupComponent>,
@@ -55,7 +54,10 @@ export class OnlineNotificationPopupComponent {
     this.status = data.status;
     this.templeName = localStorage.getItem('TempleName');
     this.templeAddress = localStorage.getItem('Address');
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.service.getCachedLogo();
+    this.service.syncLogo(this.destroyRef, (rawLogo) => {
+      this.logo = rawLogo;
+    });
   }
 
   ngOnInit(): void {

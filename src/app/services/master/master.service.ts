@@ -1,7 +1,8 @@
 import { ChangePasswordComponent } from './../../core/auth/change-password/change-password.component';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, throwError } from 'rxjs';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, Observable, catchError, finalize, map, of, shareReplay, throwError } from 'rxjs';
 import { Pmaster } from '../../models/pmaster.model';
 import { Constant } from '../../constants/constant';
 import { Cmaster, VCMRequestBody } from '../../models/cmaster.model';
@@ -24,26 +25,124 @@ import { UpdateStarRequest } from '../../models/starmaster.model';
   providedIn: 'root',
 })
 export class MasterService {
-  userId: string | null = '';
-  logo$ = new BehaviorSubject<string>(localStorage.getItem('Logo') || '');
+  private readonly LOGO_STORAGE_KEY = 'Logo';
+  private readonly LOGO_SOURCE_KEY = 'LogoSource';
+  private apiLogoChecked = false;
+  private settingsInFlight$: Observable<any> | null = null;
 
-  setLogo(logo: string): void {
-    const currentCached = localStorage.getItem('Logo');
-    if (logo && (!currentCached || !currentCached.startsWith('data:image') || logo.startsWith('data:image'))) {
-      localStorage.setItem('Logo', logo);
-    } else if (!logo) {
-      localStorage.removeItem('Logo');
+  userId: string | null = '';
+  logo$ = new BehaviorSubject<string>(this.getCachedLogo());
+
+  isValidLogo(logo: unknown): logo is string {
+    if (typeof logo !== 'string') {
+      return false;
     }
-    const finalLogo = localStorage.getItem('Logo') || logo || '';
-    this.logo$.next(finalLogo);
+    const trimmed = logo.trim();
+    const lower = trimmed.toLowerCase();
+    return trimmed !== '' && lower !== 'null' && lower !== 'undefined';
   }
 
-  cacheLogoAsBase64(url: string): void {
-    if (!url || typeof url !== 'string' || url.startsWith('data:image') || url.startsWith('blob:')) {
+  getCachedLogo(): string {
+    const cached = localStorage.getItem(this.LOGO_STORAGE_KEY);
+    return this.isValidLogo(cached) ? cached.trim() : '';
+  }
+
+  extractLogoFromSettings(data: any): string {
+    const item = Array.isArray(data) ? data[0] : data;
+    const raw = item?.logo ?? item?.Logo;
+    return this.isValidLogo(raw) ? raw.trim() : '';
+  }
+
+  /**
+   * Resolves logo with strict priority:
+   * 1. Logo from the API response (and syncs localStorage for offline/fallback)
+   * 2. Existing localStorage logo only when the API has no logo
+   */
+  applySettingsLogo(data: any): string {
+    const apiLogo = this.extractLogoFromSettings(data);
+    this.apiLogoChecked = true;
+
+    if (apiLogo) {
+      const prevSource = localStorage.getItem(this.LOGO_SOURCE_KEY);
+      localStorage.setItem(this.LOGO_SOURCE_KEY, apiLogo);
+      if (prevSource !== apiLogo || !this.getCachedLogo()) {
+        localStorage.setItem(this.LOGO_STORAGE_KEY, apiLogo);
+      }
+      this.logo$.next(apiLogo);
+      this.cacheLogoAsBase64(this.formatLogoUrl(apiLogo), apiLogo);
+      return apiLogo;
+    }
+
+    const fallbackLogo = this.getCachedLogo();
+    this.logo$.next(fallbackLogo);
+    return fallbackLogo;
+  }
+
+  getFallbackLogo(): string {
+    const fallbackLogo = this.getCachedLogo();
+    this.logo$.next(fallbackLogo);
+    return fallbackLogo;
+  }
+
+  ensureLogoLoaded(): Observable<string> {
+    if (this.apiLogoChecked) {
+      return of(this.isValidLogo(this.logo$.value) ? this.logo$.value.trim() : this.getCachedLogo());
+    }
+    if (!this.settingsInFlight$) {
+      this.settingsInFlight$ = this.settingsData().pipe(
+        shareReplay(1),
+        finalize(() => {
+          this.settingsInFlight$ = null;
+        })
+      );
+    }
+    return this.settingsInFlight$.pipe(
+      map((data) => this.applySettingsLogo(data)),
+      catchError(() => of(this.getFallbackLogo()))
+    );
+  }
+
+  syncLogo(
+    destroyRef: DestroyRef,
+    onUpdate: (rawLogo: string, resolvedUrl: string) => void,
+    defaultFallback = ''
+  ): void {
+    this.logo$
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe((logo) => {
+        const raw = this.isValidLogo(logo) ? logo : this.getCachedLogo();
+        onUpdate(raw, this.formatLogoUrl(raw, defaultFallback));
+      });
+
+    this.ensureLogoLoaded()
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe((logo) => {
+        const raw = this.isValidLogo(logo) ? logo : this.getCachedLogo();
+        onUpdate(raw, this.formatLogoUrl(raw, defaultFallback));
+      });
+  }
+
+  setLogo(logo: string): void {
+    if (this.isValidLogo(logo)) {
+      const clean = logo.trim();
+      localStorage.setItem(this.LOGO_STORAGE_KEY, clean);
+      localStorage.setItem(this.LOGO_SOURCE_KEY, clean);
+      this.apiLogoChecked = true;
+      this.logo$.next(clean);
+    } else {
+      localStorage.removeItem(this.LOGO_STORAGE_KEY);
+      localStorage.removeItem(this.LOGO_SOURCE_KEY);
+      this.logo$.next('');
+    }
+  }
+
+  cacheLogoAsBase64(url: string, sourceLogo?: string): void {
+    if (!url || typeof url !== 'string' || url.startsWith('data:image') || url.startsWith('blob:') || url.startsWith('assets/')) {
       return;
     }
-    const current = localStorage.getItem('Logo');
-    if (current && current.startsWith('data:image')) {
+    const existing = this.getCachedLogo();
+    const existingSource = localStorage.getItem(this.LOGO_SOURCE_KEY);
+    if (sourceLogo && existingSource === sourceLogo && existing.startsWith('data:image')) {
       return;
     }
     fetch(url)
@@ -56,51 +155,77 @@ export class MasterService {
         reader.onloadend = () => {
           const base64 = reader.result as string;
           if (base64 && base64.startsWith('data:image')) {
-            localStorage.setItem('Logo', base64);
-            this.logo$.next(base64);
+            if (!sourceLogo || localStorage.getItem(this.LOGO_SOURCE_KEY) === sourceLogo) {
+              localStorage.setItem(this.LOGO_STORAGE_KEY, base64);
+            }
           }
         };
         reader.readAsDataURL(blob);
       })
       .catch(() => {
-        try {
-          const img = new Image();
-          img.crossOrigin = 'Anonymous';
-          img.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              canvas.width = img.naturalWidth || img.width;
-              canvas.height = img.naturalHeight || img.height;
-              const ctx = canvas.getContext('2d');
-              if (ctx) {
-                ctx.drawImage(img, 0, 0);
-                const dataURL = canvas.toDataURL('image/png');
-                if (dataURL && dataURL.startsWith('data:image')) {
-                  localStorage.setItem('Logo', dataURL);
-                  this.logo$.next(dataURL);
-                }
-              }
-            } catch (e) { }
-          };
-          img.src = url;
-        } catch (e) { }
+        // Keep the saved API logo path/URL in localStorage if CORS or offline blocks fetch.
       });
   }
 
-  formatLogoUrl(logo: string | null | undefined): string {
-    if (!logo || logo === 'null' || logo === 'undefined') {
-      return '';
+  private getTempleLogoBaseUrl(): string {
+    try {
+      const parsed = new URL(Constant.BASE_URL || '', window.location.origin);
+      const apiIndex = parsed.pathname.toLowerCase().indexOf('/api/');
+      const prefix = apiIndex >= 0 ? parsed.pathname.slice(0, apiIndex).replace(/\/+$/, '') : '';
+      if (prefix.toLowerCase().endsWith('/apis')) {
+        return `${parsed.origin}${prefix}/TempleLogo`;
+      }
+      return `${parsed.origin}/apis/TempleLogo`;
+    } catch {
+      return `${window.location.origin}/apis/TempleLogo`;
+    }
+  }
+
+  private getApiOrigin(): string {
+    try {
+      return new URL(Constant.BASE_URL || '', window.location.origin).origin;
+    } catch {
+      return window.location.origin;
+    }
+  }
+
+  formatLogoUrl(logo: string | null | undefined, defaultFallback = ''): string {
+    if (!this.isValidLogo(logo)) {
+      return defaultFallback;
     }
     const cleanLogo = logo.trim();
     if (
       cleanLogo.startsWith('data:image') ||
       cleanLogo.startsWith('http://') ||
       cleanLogo.startsWith('https://') ||
+      cleanLogo.startsWith('blob:') ||
       cleanLogo.startsWith('assets/')
     ) {
       return cleanLogo;
     }
-    return `${window.location.origin}/apis/TempleLogo/${cleanLogo}`;
+    if (cleanLogo.startsWith('/9j/')) {
+      return `data:image/jpeg;base64,${cleanLogo}`;
+    }
+    if (cleanLogo.startsWith('iVBORw0KGgo')) {
+      return `data:image/png;base64,${cleanLogo}`;
+    }
+    if (cleanLogo.startsWith('R0lGOD')) {
+      return `data:image/gif;base64,${cleanLogo}`;
+    }
+    if (cleanLogo.startsWith('UklGR')) {
+      return `data:image/webp;base64,${cleanLogo}`;
+    }
+    if (cleanLogo === 'temple-logo.jpeg' || cleanLogo === 'temple-logoi.png') {
+      return `assets/images/${cleanLogo}`;
+    }
+    if (cleanLogo.startsWith('/apis/')) {
+      return `${this.getApiOrigin()}${cleanLogo}`;
+    }
+    if (cleanLogo.startsWith('apis/')) {
+      return `${this.getApiOrigin()}/${cleanLogo}`;
+    }
+    const normalizedFile = cleanLogo.replace(/^\/?TempleLogo\//i, '').replace(/^\/+/, '');
+    return `${this.getTempleLogoBaseUrl()}/${normalizedFile}`;
   }
   private readonly http = inject(HttpClient);
 

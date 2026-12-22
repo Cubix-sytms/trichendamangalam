@@ -1,6 +1,6 @@
 import { MasterService } from './../../../services/master/master.service';
 import { ToastrService } from 'ngx-toastr';
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { CouterPopupComponent } from '../../couter-popup/couter-popup.component';
 import { HeaderComponent } from '../header/header.component';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChangePasswordComponent } from '../../auth/change-password/change-password.component';
 import { map, Observable } from 'rxjs';
 import { UserStore } from '../../../store/user.store';
@@ -45,6 +46,7 @@ export class HomeComponent {
   Days: number;
   alreadyenterdCunter: any;
   userEnterdCounterId: string;
+  private destroyRef = inject(DestroyRef);
   constructor(
     private dialog: MatDialog,
     private service: MasterService,
@@ -59,6 +61,16 @@ export class HomeComponent {
     this.getcounterCount();
   }
   ngOnInit(): void {
+    this.service.logo$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((logo) => {
+        this.logo = this.service.isValidLogo(logo) ? logo : this.service.getCachedLogo();
+      });
+    this.service.ensureLogoLoaded()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((logo) => {
+        this.logo = logo;
+      });
     // this.checkExpiryDate();
     const dateuserCreated = localStorage.getItem('CREATED_DT');
     const rawDays = localStorage.getItem('Days');
@@ -113,7 +125,10 @@ export class HomeComponent {
   }
 
   getLogoUrl(): string {
-    return `assets/images/${this.logo}`;
+    const logoVal = this.service.isValidLogo(this.logo)
+      ? this.logo
+      : this.service.getCachedLogo();
+    return this.service.formatLogoUrl(logoVal);
   }
 
   openCounterIdDialog(): void {
@@ -228,17 +243,9 @@ export class HomeComponent {
     });
   }
   getlogo() {
-    if (!this.logo) {
-      this.logo = localStorage.getItem('Logo');
-    }
-    if (!this.logo || this.logo === 'null' || this.logo === 'undefined') return '';
-    if (
-      this.logo.startsWith('data:image') ||
-      this.logo.startsWith('http://') ||
-      this.logo.startsWith('https://')
-    ) {
-      return this.logo;
-    }
-    return `${window.location.origin}/apis/TempleLogo/${this.logo}`;
+    const logoVal = this.service.isValidLogo(this.logo)
+      ? this.logo
+      : this.service.getCachedLogo();
+    return this.service.formatLogoUrl(logoVal);
   }
 }

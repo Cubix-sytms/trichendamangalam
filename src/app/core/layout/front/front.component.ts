@@ -67,45 +67,35 @@ export class FrontComponent implements OnInit {
     this.Role = localStorage.getItem('Role');
   }
   ngOnInit(): void {
-    const cached = localStorage.getItem('Logo');
-    if (cached) {
-      this.logo = cached;
-    }
+    this.logo = this.masterService.getCachedLogo();
     this.masterService.logo$.subscribe((logo) => {
-      if (logo) {
-        this.logo = logo;
-        this.cdr.markForCheck();
-      }
+      this.logo = this.masterService.isValidLogo(logo) ? logo : this.masterService.getCachedLogo();
+      this.cdr.markForCheck();
     });
     this.masterService.settingsData().subscribe({
       next: (data) => {
-        if (data && data.length > 0) {
-          const cachedLogo = localStorage.getItem('Logo');
-          const logoVal = data[0].logo;
-          if (cachedLogo && cachedLogo !== 'null' && cachedLogo !== 'undefined' && cachedLogo.trim() !== '') {
-            this.logo = cachedLogo;
-          } else if (logoVal) {
-            this.logo = logoVal;
-            localStorage.setItem('Logo', data[0].logo);
-            this.masterService.cacheLogoAsBase64(this.getlogo());
-          }
+        if (data && (Array.isArray(data) ? data.length > 0 : true)) {
+          const item = Array.isArray(data) ? data[0] : data;
+          this.logo = this.masterService.applySettingsLogo(item);
+
           const cachedName = localStorage.getItem('TempleName');
-          if (cachedName && cachedName !== 'null' && cachedName !== 'undefined' && cachedName.trim() !== '') {
+          const nameVal = item?.Name || (item as any)?.templeName;
+          if (nameVal) {
+            this.templeName = nameVal;
+            localStorage.setItem('TempleName', nameVal);
+          } else if (cachedName && cachedName !== 'null' && cachedName !== 'undefined' && cachedName.trim() !== '') {
             this.templeName = cachedName;
-          } else if (data[0].Name) {
-            this.templeName = data[0].Name;
-            localStorage.setItem('TempleName', data[0].Name);
           }
+          this.cdr.markForCheck();
+        } else {
+          this.logo = this.masterService.getFallbackLogo();
           this.cdr.markForCheck();
         }
       },
       error: (err) => {
         console.error('Failed to load settings in FrontComponent', err);
-        const cachedLogo = localStorage.getItem('Logo');
-        if (cachedLogo) {
-          this.logo = cachedLogo;
-          this.cdr.markForCheck();
-        }
+        this.logo = this.masterService.getFallbackLogo();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -113,27 +103,10 @@ export class FrontComponent implements OnInit {
 
 
   getlogo(): string {
-    const cached = localStorage.getItem('Logo');
-    const logoVal = (cached && cached !== 'null' && cached !== 'undefined' && cached.trim() !== '')
-      ? cached
-      : this.logo;
-
-    if (!logoVal || logoVal === 'null' || logoVal === 'undefined') {
-      return 'assets/images/temple-logo.jpeg';
-    }
-    const cleanLogo = logoVal.trim();
-    if (
-      cleanLogo.startsWith('data:image') ||
-      cleanLogo.startsWith('http://') ||
-      cleanLogo.startsWith('https://') ||
-      cleanLogo.startsWith('assets/')
-    ) {
-      return cleanLogo;
-    }
-    if (cleanLogo === 'temple-logo.jpeg' || cleanLogo === 'temple-logoi.png' || cleanLogo.startsWith('temple')) {
-      return `assets/images/${cleanLogo}`;
-    }
-    return `${window.location.origin}/apis/TempleLogo/${cleanLogo}`;
+    const logoVal = this.masterService.isValidLogo(this.logo)
+      ? this.logo
+      : this.masterService.getCachedLogo();
+    return this.masterService.formatLogoUrl(logoVal, 'assets/images/temple-logo.jpeg');
   }
 
 

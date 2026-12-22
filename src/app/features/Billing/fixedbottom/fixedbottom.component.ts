@@ -3,6 +3,7 @@ import { Constant } from '../../../constants/constant';
 import { MasterService } from './../../../services/master/master.service';
 import {
   Component,
+  DestroyRef,
   effect,
   ElementRef,
   HostListener,
@@ -84,6 +85,7 @@ export class FixedbottomComponent implements OnInit {
   private totalService = inject(TotalAmountService);
   private notiication = inject(NotificationService);
   private masterService = inject(MasterService);
+  private destroyRef = inject(DestroyRef);
   private numbertowordpipe = inject(NumberToWordsPipe);
   private escPressed: boolean = false;
   theLastBillNo: string;
@@ -142,21 +144,10 @@ export class FixedbottomComponent implements OnInit {
     this.counterId = localStorage.getItem('counterId');
     this.templeName = localStorage.getItem('TempleName');
     this.templeAddress = localStorage.getItem('Address');
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.masterService.getCachedLogo();
     this.name = localStorage.getItem('name');
     this.role = localStorage.getItem('Role');
-    if (this.logo) {
-      if (
-        this.logo.startsWith('data:image') ||
-        this.logo.startsWith('http://') ||
-        this.logo.startsWith('https://')
-      ) {
-        this.templeLogoUrl = this.logo;
-      } else {
-        this.templeLogoUrl =
-          window.location.origin + `/assets/images/${this.logo}`;
-      }
-    }
+    this.templeLogoUrl = this.masterService.formatLogoUrl(this.logo, 'assets/images/temple-logo.jpeg');
     this.currentDate = this.getCurrentDateMMYY();
     this.getLastBillNumber();
     this.loggedInUserLastBillNumber();
@@ -195,7 +186,15 @@ export class FixedbottomComponent implements OnInit {
     this.loadIndividualReceiptCodes();
     this.getTodayCollection();
     this.getAllVazhipad();
-    this.loadLogoAsBase64();
+    this.masterService.syncLogo(
+      this.destroyRef,
+      (rawLogo, resolvedUrl) => {
+        this.logo = rawLogo;
+        this.templeLogoUrl = resolvedUrl;
+        this.loadLogoAsBase64();
+      },
+      'assets/images/temple-logo.jpeg'
+    );
     this.getGothramMaster();
     this.setGothramAutoComplete();
     this.totalService.totalAmount$.subscribe((amount) => {
@@ -2155,14 +2154,27 @@ ${group.thithi
   }
 
   loadLogoAsBase64() {
-    fetch('assets/images/temple-logo.png') // this path is correct
-      .then((res) => res.blob())
+    const logoUrl = this.templeLogoUrl;
+    if (!logoUrl || logoUrl.startsWith('data:image')) {
+      return;
+    }
+    fetch(logoUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error('Logo fetch failed');
+        return res.blob();
+      })
       .then((blob) => {
         const reader = new FileReader();
         reader.onloadend = () => {
-          this.templeLogoUrl = reader.result as string; // Base64 encoded string
+          const base64 = reader.result as string;
+          if (base64 && base64.startsWith('data:image') && this.templeLogoUrl === logoUrl) {
+            this.templeLogoUrl = base64;
+          }
         };
         reader.readAsDataURL(blob);
+      })
+      .catch(() => {
+        // Keep the resolved API/localStorage URL when CORS blocks fetch.
       });
   }
 
@@ -2843,7 +2855,7 @@ td{font-size:10pt;}
               </div>
               </div>
           <div class="qr">
-              <img src="${window.location.origin}/assets/images/temple_logo.png">
+              <img src="${this.templeLogoUrl || (window.location.origin + '/assets/images/temple-logo.jpeg')}">
               </div>
               <div class="clear">
                 <h4 class="receipt">RECEIPT</h4>

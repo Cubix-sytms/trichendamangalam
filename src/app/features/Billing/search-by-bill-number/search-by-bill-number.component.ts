@@ -2,6 +2,7 @@ import { groupRowsByVazhipad } from '../../../shared/utils/receipt-print.utils';
 import { Constant } from '../../../constants/constant';
 import {
   Component,
+  DestroyRef,
   inject,
   Inject,
   TemplateRef,
@@ -157,6 +158,7 @@ export class SearchByBillNumberComponent {
   changeByValue: string;
 
   private numbertowordpipe = inject(NumberToWordsPipe);
+  private destroyRef = inject(DestroyRef);
   constructor(
     public dialogRef: MatDialogRef<SearchByBillNumberComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -204,24 +206,19 @@ export class SearchByBillNumberComponent {
     this.loginId = localStorage.getItem('LoginId');
     this.counterId = localStorage.getItem('counterId');
     this.templeName = localStorage.getItem('TempleName');
-    this.logo = localStorage.getItem('Logo');
+    this.logo = this.masterService.getCachedLogo();
     this.templeAddress = localStorage.getItem('Address');
     this.lang = localStorage.getItem('Language');
     this.printerType = localStorage.getItem('Printer');
     this.name = localStorage.getItem('name');
-
-    if (this.logo) {
-      if (
-        this.logo.startsWith('data:image') ||
-        this.logo.startsWith('http://') ||
-        this.logo.startsWith('https://')
-      ) {
-        this.templeLogoUrl = this.logo;
-      } else {
-        this.templeLogoUrl =
-          window.location.origin + `/assets/images/${this.logo}`;
+    this.templeLogoUrl = this.masterService.formatLogoUrl(this.logo);
+    this.masterService.syncLogo(
+      this.destroyRef,
+      (rawLogo, resolvedUrl) => {
+        this.logo = rawLogo;
+        this.templeLogoUrl = resolvedUrl;
       }
-    }
+    );
 
     const userLang = navigator.language || 'en';
     const languageCode = userLang.split('-')[0];
@@ -2402,18 +2399,10 @@ td{font-size:10pt;}
     }
   }
   getLogo() {
-    if (!this.logo) {
-      this.logo = localStorage.getItem('Logo');
-    }
-    if (!this.logo || this.logo === 'null' || this.logo === 'undefined') return '';
-    if (
-      this.logo.startsWith('data:image') ||
-      this.logo.startsWith('http://') ||
-      this.logo.startsWith('https://')
-    ) {
-      return this.logo;
-    }
-    return `${window.location.origin}/apis/TempleLogo/${this.logo}`;
+    const logoVal = this.masterService.isValidLogo(this.logo)
+      ? this.logo
+      : this.masterService.getCachedLogo();
+    return this.masterService.formatLogoUrl(logoVal);
   }
 
 

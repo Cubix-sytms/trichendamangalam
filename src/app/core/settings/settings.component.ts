@@ -102,15 +102,16 @@ export class SettingsComponent implements OnInit, AfterViewInit {
         next: (data) => {
           if (data && (data.RespStatus === 'U' || data.RespMsg === 'Updated Successfully' || data.RespStatus === 'S')) {
             this.notification.success('Temple details updated successfully!');
-            const cachedLogo = localStorage.getItem('Logo') || '';
-            const isCachedBase64 = cachedLogo && cachedLogo.startsWith('data:image');
-            const updatedLogo = isCachedBase64
-              ? cachedLogo
-              : (payLoad.logo || this.settingsForm.value.logo || data.logo || (data as any).Logo);
+            const apiReturnedLogo = data.logo || (data as any).Logo;
+            const formOrPayloadLogo = this.settingsForm.value.logo || payLoad.logo;
+            const updatedLogo = this.masterService.isValidLogo(apiReturnedLogo)
+              ? apiReturnedLogo
+              : (this.masterService.isValidLogo(formOrPayloadLogo)
+                ? formOrPayloadLogo
+                : this.masterService.getCachedLogo());
             if (updatedLogo) {
               this.settingsForm.patchValue({ logo: updatedLogo });
               this.imagePreview = this.formatLogoUrl(updatedLogo);
-              localStorage.setItem('Logo', updatedLogo);
               this.masterService.setLogo(updatedLogo);
               if (this.uploadedFileName) {
                 localStorage.setItem('LogoFileName', this.uploadedFileName);
@@ -207,14 +208,14 @@ export class SettingsComponent implements OnInit, AfterViewInit {
         const item = (data && Array.isArray(data)) ? data[0] : (data || fallbackData);
         if (item) {
           this.templeDetails = item;
-          const cachedLogo = localStorage.getItem('Logo') || '';
-          const logoVal = item.logo || (item as any).Logo || fallbackData?.logo || this.settingsForm.value.logo || cachedLogo;
-          const apiLogoName = item.logo || (item as any).Logo;
-          if (apiLogoName && typeof apiLogoName === 'string' && !apiLogoName.startsWith('data:image')) {
+          const apiLogoName = this.masterService.extractLogoFromSettings(item);
+          const fallbackLogo = fallbackData?.logo || fallbackData?.Logo || this.masterService.getCachedLogo();
+          const finalLogo = apiLogoName || fallbackLogo;
+          if (apiLogoName && !apiLogoName.startsWith('data:image')) {
             this.uploadedFileName = this.extractFileName(apiLogoName);
             localStorage.setItem('LogoFileName', this.uploadedFileName);
-          } else if (logoVal && !this.uploadedFileName && typeof logoVal === 'string' && !logoVal.startsWith('data:image')) {
-            this.uploadedFileName = this.extractFileName(logoVal);
+          } else if (finalLogo && !this.uploadedFileName && !finalLogo.startsWith('data:image')) {
+            this.uploadedFileName = this.extractFileName(finalLogo);
             localStorage.setItem('LogoFileName', this.uploadedFileName);
           }
           const nameVal = item.Name ?? item.templeName ?? localStorage.getItem('TempleName') ?? '';
@@ -230,7 +231,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
             templeAddress: addressVal,
             language: languageVal,
             printer: printerVal,
-            logo: logoVal,
+            logo: finalLogo,
             Counter: counterVal,
             phone: phoneVal,
             email: emailVal,
@@ -253,16 +254,12 @@ export class SettingsComponent implements OnInit, AfterViewInit {
             Notification: item.Notification || '',
           });
 
-          // Bind logo from localStorage or API
-          const isCachedBase64 = cachedLogo && cachedLogo.startsWith('data:image');
-          const finalLogo = isCachedBase64 ? cachedLogo : (logoVal || cachedLogo);
-          if (finalLogo) {
-            this.imagePreview = this.formatLogoUrl(finalLogo);
-            localStorage.setItem('Logo', finalLogo);
-            this.masterService.setLogo(finalLogo);
-            if (!isCachedBase64) {
-              this.masterService.cacheLogoAsBase64(this.imagePreview);
-            }
+          // Take logo from API first; use localStorage only if API has no logo
+          const resolvedLogo = apiLogoName
+            ? this.masterService.applySettingsLogo(item)
+            : (fallbackData?.logo || fallbackData?.Logo || this.masterService.getFallbackLogo());
+          if (resolvedLogo) {
+            this.imagePreview = this.formatLogoUrl(resolvedLogo);
           } else {
             this.imagePreview = this.getLogoPreview();
           }
@@ -280,7 +277,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
         setTimeout(() => this.checkScroll(), 200);
       },
       error: (err) => {
-        const cachedLogo = localStorage.getItem('Logo') || '';
+        const cachedLogo = this.masterService.getCachedLogo();
         const cachedName = localStorage.getItem('TempleName') || '';
         const cachedAddress = localStorage.getItem('Address') || '';
         const cachedCounter = localStorage.getItem('Counter') || '';
@@ -296,31 +293,21 @@ export class SettingsComponent implements OnInit, AfterViewInit {
           Counter: cachedCounter,
         });
 
-        if (cachedLogo) {
-          if (
-            cachedLogo.startsWith('data:image') ||
-            cachedLogo.startsWith('http://') ||
-            cachedLogo.startsWith('https://')
-          ) {
-            this.imagePreview = cachedLogo;
-          } else {
-            this.imagePreview = `${window.location.origin}/apis/TempleLogo/${cachedLogo}`;
-          }
-          this.masterService.setLogo(cachedLogo);
-        }
+        this.imagePreview = this.formatLogoUrl(cachedLogo);
+        this.masterService.getFallbackLogo();
         this.loading = false;
       }
     });
   }
 
   changeSettings(updatedData?: any) {
-    const cachedLogo = localStorage.getItem('Logo');
-    const isCachedBase64 = cachedLogo && cachedLogo.startsWith('data:image');
-    const currentLogo = isCachedBase64
-      ? cachedLogo
-      : (updatedData?.logo || updatedData?.Logo || this.settingsForm.value.logo || cachedLogo);
+    const apiUpdatedLogo = updatedData?.logo || updatedData?.Logo;
+    const currentLogo = this.masterService.isValidLogo(apiUpdatedLogo)
+      ? apiUpdatedLogo
+      : (this.masterService.isValidLogo(this.settingsForm.value.logo)
+        ? this.settingsForm.value.logo
+        : this.masterService.getCachedLogo());
     if (currentLogo) {
-      localStorage.setItem('Logo', currentLogo);
       this.masterService.setLogo(currentLogo);
     }
     this.getTempleDetails(updatedData);
@@ -353,19 +340,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   }
 
   formatLogoUrl(logo: string): string {
-    if (!logo || logo === 'null' || logo === 'undefined') {
-      return '';
-    }
-    const cleanLogo = logo.trim();
-    if (
-      cleanLogo.startsWith('data:image') ||
-      cleanLogo.startsWith('http://') ||
-      cleanLogo.startsWith('https://') ||
-      cleanLogo.startsWith('assets/')
-    ) {
-      return cleanLogo;
-    }
-    return `${window.location.origin}/apis/TempleLogo/${cleanLogo}`;
+    return this.masterService.formatLogoUrl(logo);
   }
 
   private extractBase64Payload(value: string | null | undefined): string {
@@ -427,17 +402,17 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     if (this.imagePreview && typeof this.imagePreview === 'string' && this.imagePreview.trim() !== '') {
       return this.formatLogoUrl(this.imagePreview);
     }
-    const cachedLogo = localStorage.getItem('Logo');
-    if (cachedLogo && cachedLogo !== 'null' && cachedLogo !== 'undefined' && cachedLogo.trim() !== '') {
-      return this.formatLogoUrl(cachedLogo);
+    const apiLogo = this.masterService.extractLogoFromSettings(this.templeDetails);
+    if (apiLogo) {
+      return this.formatLogoUrl(apiLogo);
     }
     const formLogo = this.settingsForm?.get('logo')?.value;
-    if (formLogo && typeof formLogo === 'string' && formLogo !== 'null' && formLogo !== 'undefined' && formLogo.trim() !== '') {
+    if (this.masterService.isValidLogo(formLogo)) {
       return this.formatLogoUrl(formLogo);
     }
-    const apiLogo = this.templeDetails?.logo || (this.templeDetails as any)?.Logo;
-    if (apiLogo && apiLogo !== 'null' && apiLogo !== 'undefined' && apiLogo.trim() !== '') {
-      return this.formatLogoUrl(apiLogo);
+    const cachedLogo = this.masterService.getCachedLogo();
+    if (cachedLogo) {
+      return this.formatLogoUrl(cachedLogo);
     }
     return '';
   }

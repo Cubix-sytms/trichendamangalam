@@ -68,18 +68,13 @@ export class LoginComponent implements OnInit {
   ) { }
   ngOnInit(): void {
     this.currentyear = new Date().getFullYear();
-    const cachedLogo = localStorage.getItem('Logo');
-    if (cachedLogo) {
-      this.logo = cachedLogo;
-    }
+    this.logo = this.service.getCachedLogo();
     const cachedName = localStorage.getItem('TempleName');
     if (cachedName) {
       this.templeName = cachedName;
     }
     this.service.logo$.subscribe((logo) => {
-      if (logo) {
-        this.logo = logo;
-      }
+      this.logo = this.service.isValidLogo(logo) ? logo : this.service.getCachedLogo();
     });
     this.getTempleData();
     this.loginForm = this.formBuilder.group({
@@ -194,10 +189,9 @@ export class LoginComponent implements OnInit {
   }
 
   getTempleData() {
-    // Load from localStorage first so logo shows immediately (works offline)
-    const cachedLogo = localStorage.getItem('Logo');
+    // Show cached fallback only until API responds
+    this.logo = this.service.getCachedLogo();
     const cachedName = localStorage.getItem('TempleName');
-    if (cachedLogo) { this.logo = cachedLogo; }
     if (cachedName) { this.templeName = cachedName; }
     this.service.settingsData().subscribe({
       next: (data) => {
@@ -207,23 +201,11 @@ export class LoginComponent implements OnInit {
           if (nameVal) {
             this.templeName = nameVal;
             localStorage.setItem('TempleName', this.templeName);
-          }
-          const cachedLogo = localStorage.getItem('Logo');
-          const logoVal = item.logo || (item as any).Logo;
-          if (cachedLogo && cachedLogo !== 'null' && cachedLogo !== 'undefined' && cachedLogo.trim() !== '') {
-            this.logo = cachedLogo;
-            this.service.setLogo(cachedLogo);
-          } else if (logoVal) {
-            this.logo = logoVal;
-            localStorage.setItem('Logo', this.logo);
-            this.service.setLogo(this.logo);
-            this.service.cacheLogoAsBase64(this.getlogo());
-          }
-
-          const cachedName = localStorage.getItem('TempleName');
-          if (cachedName && cachedName !== 'null' && cachedName !== 'undefined' && cachedName.trim() !== '') {
+          } else if (cachedName && cachedName !== 'null' && cachedName !== 'undefined' && cachedName.trim() !== '') {
             this.templeName = cachedName;
           }
+          // Prefer API logo; fall back to localStorage only when API has no logo
+          this.logo = this.service.applySettingsLogo(data);
           this.notification = item.Notification;
           if (item.Address) localStorage.setItem('Address', item.Address);
           if (item.Counter) localStorage.setItem('Counter', String(item.Counter));
@@ -255,31 +237,15 @@ export class LoginComponent implements OnInit {
       },
       error: (err) => {
         console.error('Settings load failed, using cached data', err);
+        this.logo = this.service.getFallbackLogo();
       },
     });
   }
   getlogo(): string {
-    const cached = localStorage.getItem('Logo');
-    const logoVal = (cached && cached !== 'null' && cached !== 'undefined' && cached.trim() !== '')
-      ? cached
-      : this.logo;
-
-    if (!logoVal || logoVal === 'null' || logoVal === 'undefined') {
-      return 'assets/images/temple-logo.jpeg';
-    }
-    const cleanLogo = logoVal.trim();
-    if (
-      cleanLogo.startsWith('data:image') ||
-      cleanLogo.startsWith('http://') ||
-      cleanLogo.startsWith('https://') ||
-      cleanLogo.startsWith('assets/')
-    ) {
-      return cleanLogo;
-    }
-    if (cleanLogo === 'temple-logo.jpeg' || cleanLogo === 'temple-logoi.png' || cleanLogo.startsWith('temple')) {
-      return `assets/images/${cleanLogo}`;
-    }
-    return `${window.location.origin}/apis/TempleLogo/${cleanLogo}`;
+    const logoVal = this.service.isValidLogo(this.logo)
+      ? this.logo
+      : this.service.getCachedLogo();
+    return this.service.formatLogoUrl(logoVal, 'assets/images/temple-logo.jpeg');
   }
 
   focusPassword(event?: Event): void {
@@ -297,15 +263,10 @@ export class LoginComponent implements OnInit {
   }
 
   getLogoUrl(): string {
-    if (!this.logo) return '';
-    if (
-      this.logo.startsWith('data:image') ||
-      this.logo.startsWith('http://') ||
-      this.logo.startsWith('https://')
-    ) {
-      return this.logo;
-    }
-    return `assets/images/${this.logo}`;
+    const logoVal = this.service.isValidLogo(this.logo)
+      ? this.logo
+      : this.service.getCachedLogo();
+    return this.service.formatLogoUrl(logoVal);
   }
 
   showExpiryDialog(): void {
