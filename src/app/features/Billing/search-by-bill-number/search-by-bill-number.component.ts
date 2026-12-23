@@ -1,4 +1,7 @@
-import { groupRowsByVazhipad } from '../../../shared/utils/receipt-print.utils';
+import {
+  consolidateReceiptItems,
+  groupRowsByVazhipad,
+} from '../../../shared/utils/receipt-print.utils';
 import { Constant } from '../../../constants/constant';
 import {
   Component,
@@ -970,8 +973,9 @@ export class SearchByBillNumberComponent {
         const toDate = items[0]?.Tdate || key.split('/')[3];
 
         let grandTotalAmount = 0;
-        // Each item is printed as its own row (no Qty summing by Name)
-        const uniqueNamesItems = items;
+        const uniqueNamesItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
 
         // Split items into pages
         const pages = [];
@@ -1572,8 +1576,9 @@ export class SearchByBillNumberComponent {
         const toDate = items[0]?.Tdate || key.split('@')[3];
         console.log(group, fromDate, 'grouped items');
         let grandTotalAmount = 0;
-        // Each item is printed as its own row (no Qty summing by Name)
-        const uniqueNamesItems = items;
+        const uniqueNamesItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
         const pages = [];
         for (let i = 0; i < uniqueNamesItems.length; i += maxRowsPerPage) {
           pages.push(uniqueNamesItems.slice(i, i + maxRowsPerPage));
@@ -1889,7 +1894,10 @@ td{font-size:10pt;}
 
     for (let i = 0; i < prathistaVazhipadKeys.length; i++) {
       const key = prathistaVazhipadKeys[i];
-      const items = groupedByPrathistaVazhipad[key];
+      const items = consolidateReceiptItems(groupedByPrathistaVazhipad[key], {
+        isIndividual: (it: any) => this.isIndividualReceipt(it),
+        includeDate: true,
+      });
       const [prathista, vazhipad] = key.split('-');
 
       const totalAmount = items.reduce(
@@ -2090,8 +2098,9 @@ td{font-size:10pt;}
         const fromDate = items[0]?.Fdate || key.split('/')[2];
         const toDate = items[0]?.Tdate || key.split('/')[3];
         let grandTotalAmount = 0;
-        // Each item is printed as its own row (no Qty summing by Name)
-        const uniqueNamesItems = items;
+        const uniqueNamesItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
 
         // Split items into pages
         const pages = [];

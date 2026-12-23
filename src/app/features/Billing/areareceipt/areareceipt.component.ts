@@ -60,6 +60,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { BillingViaMobilenumberComponent } from '../billing-via-mobilenumber/billing-via-mobilenumber.component';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { NameTransliterationDirective } from '../../../shared/directives/name-transliteration.directive';
+import { consolidateReceiptItems } from '../../../shared/utils/receipt-print.utils';
 
 @Component({
   selector: 'app-areareceipt',
@@ -1966,11 +1967,15 @@ export class AreareceiptComponent implements OnInit {
     }
     const cleanedVazhipadinfo = vazhipadinfo.map(this.cleanVazhipadInfo);
     const combinedVazhipadinfo = [...cleanedVazhipadinfo, ...flattenedData];
+    const consolidatedVazhipadinfo = consolidateReceiptItems(combinedVazhipadinfo, {
+      isIndividual: (item: any) => item.VM_SingleReceipt === 'Y' || item.SingleReceipt === 'Y',
+      includeDate: true,
+    });
 
     // If both Single Receipt and Token is 'Y' and Qty > 1, expand into individual devotee items
     // so that each devotee gets a different receipt and a unique token
     const expandedVazhipadinfo: any[] = [];
-    combinedVazhipadinfo.forEach((item: any) => {
+    consolidatedVazhipadinfo.forEach((item: any) => {
       const qtyNum = parseInt(item.Qty, 10) || 1;
       const isToken = item.VM_Token === 'Y' || item.Token === 'Y';
       const isSingle = item.VM_SingleReceipt === 'Y' || item.SingleReceipt === 'Y';

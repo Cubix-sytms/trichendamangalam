@@ -1,4 +1,7 @@
-import { groupRowsByVazhipad } from '../../../shared/utils/receipt-print.utils';
+import {
+  consolidateReceiptItems,
+  groupRowsByVazhipad,
+} from '../../../shared/utils/receipt-print.utils';
 import { Constant } from '../../../constants/constant';
 import { MasterService } from './../../../services/master/master.service';
 import {
@@ -360,7 +363,9 @@ export class FixedbottomComponent implements OnInit {
         const [prathista, vazhipad, fromDate, toDate] = key.split('@');
         const items = group.items;
         let grandTotalAmount = 0;
-        const receiptItems = items;
+        const receiptItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
 
         // Split items into pages
         const pages = [];
@@ -513,7 +518,10 @@ ${group.thithi
     // Loop through grouped data
     for (let i = 0; i < prathistaVazhipadKeys.length; i++) {
       const key = prathistaVazhipadKeys[i];
-      const items = groupedByPrathistaVazhipad[key];
+      const items = consolidateReceiptItems(groupedByPrathistaVazhipad[key], {
+        isIndividual: (it: any) => this.isIndividualReceipt(it),
+        includeDate: true,
+      });
       const [prathista, vazhipad] = key.split('-');
 
       // Calculate the total amount for the group
@@ -1369,7 +1377,10 @@ ${group.thithi
     // Loop through grouped data
     for (let i = 0; i < prathistaVazhipadDateKeys.length; i++) {
       const key = prathistaVazhipadDateKeys[i];
-      const items = groupedByPrathistaVazhipadDate[key];
+      const items = consolidateReceiptItems(groupedByPrathistaVazhipadDate[key], {
+        isIndividual: (it: any) => this.isIndividualReceipt(it),
+        includeDate: true,
+      });
       const [prathista, vazhipad, vazhipadDate] = key.split('-');
 
       // Calculate the total amount for the group
@@ -1591,7 +1602,9 @@ ${group.thithi
         const items = group.items;
         let grandTotalAmount = 0;
 
-        const receiptItems = items;
+        const receiptItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
 
         // Split items into pages
         const pages = [];
@@ -1998,7 +2011,9 @@ ${group.thithi
         const [prathista, vazhipad, fromDate, toDate] = key.split('/');
         const items = group.items;
         let grandTotalAmount = 0;
-        const receiptItems = items;
+        const receiptItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
 
         // Split items into pages
         const pages = [];
@@ -2502,7 +2517,9 @@ ${group.thithi
         const [prathista, vazhipad, fromDate, toDate] = key.split('@');
         const items = group.items;
         let grandTotalAmount = 0;
-        const receiptItems = items;
+        const receiptItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
         const pages = [];
         for (let i = 0; i < receiptItems.length; i += maxRowsPerPage) {
           pages.push(receiptItems.slice(i, i + maxRowsPerPage));
@@ -2835,7 +2852,9 @@ td{font-size:10pt;}
         const [prathista, vazhipad, fromDate, toDate] = key.split('@');
         const items = group.items;
         let grandTotalAmount = 0;
-        const receiptItems = items;
+        const receiptItems = consolidateReceiptItems(items, {
+          isIndividual: (it: any) => this.isIndividualReceipt(it),
+        });
         const pages = [];
         for (let i = 0; i < receiptItems.length; i += maxRowsPerPage) {
           pages.push(receiptItems.slice(i, i + maxRowsPerPage));
