@@ -705,9 +705,7 @@ export class AreareceiptComponent implements OnInit {
   }
 
   isValidVazhipad(value: string | null | undefined): boolean {
-    if (!value || typeof value !== 'string' || value.trim() === '') return false;
-    const clean = value.trim();
-    return this.VMList?.some((vm) => vm.VM_Name === clean || vm.VM_RName === clean) || false;
+    return !!this.findVazhipadByName(value);
   }
 
   onVazhipadKeyDown(
@@ -725,6 +723,10 @@ export class AreareceiptComponent implements OnInit {
         trigger?.closePanel();
         this.syncVazhipadFromName(index);
         this.navigateToNext(event, index, 'Name');
+        return;
+      }
+
+      if (trigger?.panelOpen && trigger.activeOption) {
         return;
       }
     }
@@ -816,7 +818,8 @@ export class AreareceiptComponent implements OnInit {
   }
 
   private getVazhipadDisplayName(item: any): string {
-    return this.lang === 'en' ? item?.VM_Name : item?.VM_RName;
+    const raw = this.lang === 'en' ? item?.VM_Name : (item?.VM_RName || item?.VM_Name);
+    return String(raw ?? '').trim();
   }
 
   private findVazhipadByCode(codeValue: any): any {
@@ -828,12 +831,23 @@ export class AreareceiptComponent implements OnInit {
   }
 
   private findVazhipadByName(nameValue: any): any {
-    const clean = String(nameValue ?? '').trim();
+    const clean = String(nameValue ?? '').trim().normalize('NFC').toLowerCase();
     if (!clean || !this.VMList) return null;
+    const matches = (val: unknown) =>
+      String(val ?? '').trim().normalize('NFC').toLowerCase() === clean;
+
     if (this.lang === 'en') {
-      return this.VMList.find((item) => item.VM_Name === clean) || null;
+      return (
+        this.VMList.find((item) => matches(item.VM_Name)) ||
+        this.VMList.find((item) => matches(item.VM_RName)) ||
+        null
+      );
     }
-    return this.VMList.find((item) => item.VM_RName === clean) || null;
+    return (
+      this.VMList.find((item) => matches(item.VM_RName)) ||
+      this.VMList.find((item) => matches(item.VM_Name)) ||
+      null
+    );
   }
 
   setupAutocomplete(index: number): void {
@@ -1074,14 +1088,7 @@ export class AreareceiptComponent implements OnInit {
 
   vazhipadValidator(control: AbstractControl): ValidationErrors | null {
     const vazhipad = control.value;
-    var vmExists;
-    if (this.lang === 'en') {
-      vmExists = this.VMList.some((vm) => vm.VM_Name === vazhipad);
-    } else if (this.lang != 'en') {
-      vmExists = this.VMList.some((vm) => vm.VM_RName === vazhipad);
-    }
-    // const vmExists = this.VMList.some((vm) => vm.VM_RName === vazhipad);
-    if (!vmExists) {
+    if (!this.findVazhipadByName(vazhipad)) {
       return { invalidVazhipad: true };
     }
     return null;
@@ -1102,7 +1109,11 @@ export class AreareceiptComponent implements OnInit {
 
   onSelect(event: MatAutocompleteSelectedEvent, index: number): void {
     const selectedVazhipad = event.option.value;
-    const matched = this.findVazhipadByName(selectedVazhipad);
+    const optionCode = event.option?._getHostElement?.()?.getAttribute('data-vmcode');
+    const matched =
+      (optionCode ? this.findVazhipadByCode(optionCode) : null) ||
+      this.findVazhipadByName(selectedVazhipad) ||
+      this.findVazhipadByCode(selectedVazhipad);
     if (matched) {
       this.applyVazhipadItem(matched, index, 'Name');
     } else {
@@ -1129,7 +1140,7 @@ export class AreareceiptComponent implements OnInit {
     if (!selectedRow || !item) return;
 
     const displayName = this.getVazhipadDisplayName(item) || '';
-    const displayCode = item.VM_Code ?? '';
+    const displayCode = String(item.VM_Code ?? '').trim();
     this.selectedVazhipadItem = item;
 
     selectedRow.get('Vazhipad')?.setValue(displayName, { emitEvent: false });
@@ -1147,7 +1158,7 @@ export class AreareceiptComponent implements OnInit {
     this.getSeasnalalVazhipadData(item.VM_Id, index);
     this.getBlockingvazipadDate(item.VM_Id, index);
     this.getDatamasterdateCheck(item.VM_Id, index);
-    this.fetchVazhipadDetails(item.VM_Code, index, item.VM_Id);
+    this.fetchVazhipadDetails(displayCode || item.VM_Code, index, item.VM_Id);
 
     if (focusTarget === 'Name') {
       this.focusAndSelectName(index);
@@ -1299,7 +1310,7 @@ export class AreareceiptComponent implements OnInit {
           selectedRow.get('Rate')?.setValue('');
         }
         // selectedRow.get('Rate')?.setValue(res[0].VM_Amt);
-        selectedRow.get('VM_Code')?.setValue(vazhipadcode);
+        selectedRow.get('VM_Code')?.setValue(String(vazhipadcode ?? '').trim(), { emitEvent: false });
         selectedRow.get('multiname')?.setValue(res[0].VM_MultiName);
         selectedRow.get('booking')?.setValue(res[0].VM_Booking);
         selectedRow.get('VM_Receipt')?.setValue(res[0].VM_Receipt);
@@ -3005,36 +3016,23 @@ export class AreareceiptComponent implements OnInit {
   }
   triggerVazhipadSelection(vazhipadValue: string, index: number) {
     const row = this.vazhipadinfo.at(index) as FormGroup;
-
-    let selected;
-
-    if (this.lang === 'en') {
-      selected = this.VMList.find(v => v.VM_Name === vazhipadValue);
-    } else {
-      selected = this.VMList.find(v => v.VM_RName === vazhipadValue);
-    }
+    const selected = this.findVazhipadByName(vazhipadValue);
 
     if (!selected) {
-      selected = this.VMList.find(v => v.VM_Name === vazhipadValue || v.VM_RName === vazhipadValue);
-    }
-
-    if (!selected) {
-      // console.warn('Vazhipad not found:', vazhipadValue);
       return;
     }
 
-    //  Set Vazhid
+    const cleanCode = String(selected.VM_Code ?? '').trim();
     row.get('Vazhid')?.setValue(selected.VM_Id);
-    row.get('VM_Code')?.setValue(selected.VM_Code);
+    row.get('VM_Code')?.setValue(cleanCode, { emitEvent: false });
     const isSingle = (selected as any).VM_SingleReceipt === 'Y' ? 'Y' : 'N';
     row.get('VM_SingleReceipt')?.setValue(isSingle);
     row.get('SingleReceipt')?.setValue(isSingle);
 
-    //  Call same APIs as onSelect
     this.getSeasnalalVazhipadData(selected.VM_Id, index);
     this.getBlockingvazipadDate(selected.VM_Id, index);
     this.getDatamasterdateCheck(selected.VM_Id, index);
 
-    this.fetchVazhipadDetails(selected.VM_Code, index, selected.VM_Id);
+    this.fetchVazhipadDetails(cleanCode, index, selected.VM_Id);
   }
 }

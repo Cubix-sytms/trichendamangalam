@@ -152,7 +152,7 @@
 
                       </ng-container>
 
-                      <ng-container *ngIf="lang === 'ml'">
+                      <ng-container *ngIf="lang !== 'en'">
 
                         <mat-option *ngFor="let option of filteredCodeOptions[i]" [value]="option.VM_Code">
 
@@ -189,7 +189,8 @@
 
                       <ng-container *ngIf="lang === 'en'">
 
-                        <mat-option *ngFor="let option of filteredOptions[i]" [value]="option.VM_Name">
+                        <mat-option *ngFor="let option of filteredOptions[i]" [value]="option.VM_Name"
+                          [attr.data-vmcode]="option.VM_Code">
 
                           <span class="option-code">{{ option.VM_Code }}</span>
 
@@ -199,13 +200,14 @@
 
                       </ng-container>
 
-                      <ng-container *ngIf="lang === 'ml'">
+                      <ng-container *ngIf="lang !== 'en'">
 
-                        <mat-option *ngFor="let option of filteredOptions[i]" [value]="option.VM_RName">
+                        <mat-option *ngFor="let option of filteredOptions[i]" [value]="option.VM_RName || option.VM_Name"
+                          [attr.data-vmcode]="option.VM_Code">
 
                           <span class="option-code">{{ option.VM_Code }}</span>
 
-                          <span class="option-name">{{ option.VM_RName }}</span>
+                          <span class="option-name">{{ option.VM_RName || option.VM_Name }}</span>
 
                         </mat-option>
 
