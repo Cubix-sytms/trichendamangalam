@@ -121,24 +121,23 @@
               <tr *ngFor="let row of vazhipadinfo.controls; let i = index" [formGroupName]="i" [id]="'row-' + i"
                 class="booking-row">
 
-                <td class="hidden-field"><input type="text" formControlName="Slno" /><input type="text" formControlName="TokenNo" /></td>
+                <td class="hidden-field"><input type="text" formControlName="Slno" /><input type="text"
+                    formControlName="TokenNo" /></td>
 
                 <td>
 
                   <div class="field floating-field">
 
-                    <input type="text" matInput id="VM_Code-{{ i }}"
-                      class="field-input" formControlName="VM_Code" [matAutocomplete]="codeAuto"
-                      #codeTrigger="matAutocompleteTrigger"
-                      [readonly]="multidayBooking[i]" placeholder=" " (focus)="selectText($event)"
-                      (input)="onCodeInput(i)"
-                      (blur)="onCodeBlur(i)"
+                    <input type="text" matInput id="VM_Code-{{ i }}" class="field-input" formControlName="VM_Code"
+                      [matAutocomplete]="codeAuto" #codeTrigger="matAutocompleteTrigger" [readonly]="multidayBooking[i]"
+                      placeholder=" " (focus)="selectText($event)" (input)="onCodeInput(i)" (blur)="onCodeBlur(i)"
                       (keydown)="onCodeKeyDown($event, i, codeTrigger)" />
 
                     <label for="VM_Code-{{ i }}">{{ 'Report Name.Code' | translate }}</label>
 
                     <mat-autocomplete #codeAuto="matAutocomplete" autoActiveFirstOption
-                      class="large-autocomplete-panel modern-autocomplete-panel" (optionSelected)="onCodeSelect($event, i)">
+                      class="large-autocomplete-panel modern-autocomplete-panel"
+                      (optionSelected)="onCodeSelect($event, i)">
 
                       <ng-container *ngIf="lang === 'en'">
 
@@ -176,10 +175,8 @@
 
                     <input type="text" matInput #nameInput #firstInput #inputRef id="Vazhipad-{{ i }}"
                       class="field-input" formControlName="Vazhipad" [matAutocomplete]="auto"
-                      #vazTrigger="matAutocompleteTrigger"
-                      [readonly]="multidayBooking[i]" placeholder=" " (focus)="selectText($event)"
-                      (input)="onVazhipadInput(i)"
-                      (blur)="onVazhipadBlur(i)"
+                      #vazTrigger="matAutocompleteTrigger" [readonly]="multidayBooking[i]" placeholder=" "
+                      (focus)="selectText($event)" (input)="onVazhipadInput(i)" (blur)="onVazhipadBlur(i)"
                       (keydown)="onVazhipadKeyDown($event, i, vazTrigger)" />
 
                     <label for="Vazhipad-{{ i }}">{{ 'PLACEHOLDER.VAZHIPAD' | translate }}</label>
@@ -202,8 +199,8 @@
 
                       <ng-container *ngIf="lang !== 'en'">
 
-                        <mat-option *ngFor="let option of filteredOptions[i]" [value]="option.VM_RName || option.VM_Name"
-                          [attr.data-vmcode]="option.VM_Code">
+                        <mat-option *ngFor="let option of filteredOptions[i]"
+                          [value]="option.VM_RName || option.VM_Name" [attr.data-vmcode]="option.VM_Code">
 
                           <span class="option-code">{{ option.VM_Code }}</span>
 
@@ -226,8 +223,8 @@
                     <input type="text" class="field-input" id="Name-{{ i }}" formControlName="Name"
                       [appNameTransliteration]="nameEntryLanguage"
                       [attr.data-autofilled]="isRowNameAutofilled(i) ? 'true' : null" [readonly]="multidayBooking[i]"
-                      placeholder=" " autocomplete="off" (focus)="selectText($event)" (keydown)="onNameKeyDown($event, i)"
-                      (input)="onNameInput(i)" />
+                      placeholder=" " autocomplete="off" (focus)="selectText($event)"
+                      (keydown)="onNameKeyDown($event, i)" (input)="onNameInput(i)" />
                     <select class="name-language-select" [value]="nameEntryLanguage"
                       (change)="nameEntryLanguage = $any($event.target).value" aria-label="Name input language"
                       title="Name input language">
@@ -281,13 +278,10 @@
                   <div class="field floating-field">
 
                     <input type="text" matInput class="field-input" id="starName-{{ i }}" formControlName="starName"
-                      [matAutocomplete]="str"
-                      #strTrigger="matAutocompleteTrigger"
-                      [matAutocompleteDisabled]="isStarAutocompleteDisabled(i)"
-                      [readonly]="multidayBooking[i]" placeholder=" "
-                      (keydown)="onStarKeyDown($event, i, 'Prethista', strTrigger)"
-                      (focus)="onStarFocus($event, i, strTrigger)"
-                      (click)="onStarClick(i, strTrigger)" />
+                      [matAutocomplete]="str" #strTrigger="matAutocompleteTrigger"
+                      [matAutocompleteDisabled]="isStarAutocompleteDisabled(i)" [readonly]="multidayBooking[i]"
+                      placeholder=" " (keydown)="onStarKeyDown($event, i, 'Prethista', strTrigger)"
+                      (focus)="onStarFocus($event, i, strTrigger)" (click)="onStarClick(i, strTrigger)" />
 
                     <label for="starName-{{ i }}">{{ 'PLACEHOLDER.STAR' | translate }}</label>
 

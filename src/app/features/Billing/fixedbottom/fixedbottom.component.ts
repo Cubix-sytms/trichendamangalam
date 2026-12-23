@@ -381,7 +381,7 @@ export class FixedbottomComponent implements OnInit {
           <!-- Prathista -->
           <div style="position: absolute; left: 1.1cm; top:3.5cm; max-width: 8cm; font-size:10pt; white-space: pre-wrap; word-wrap: break-word;">${prathista}</div>
           <!-- Vazhipad -->
-          <div style="position: absolute; left: 1.1cm; top: 3.1cm; max-width: 5cm;font-size:10pt; white-space: pre-wrap;">${vazhipad}${this.getTokenNumber(group) ? ` ( ${this.getTokenNumber(group)})` : ''}</div>
+          <div style="position: absolute; left: 1.1cm; top: 3.1cm; max-width: 7.3cm; font-size: ${(vazhipad.length > 32 ? '7.5pt' : vazhipad.length > 24 ? '8.5pt' : '10pt')}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">${vazhipad}${this.getTokenNumber(group) ? ` ( ${this.getTokenNumber(group)})` : ''}</div>
           <!-- Bill date Date -->
 
           <div style="position: absolute; left:9.6cm; top: 3cm;font-size:10pt;"> ${Billdate}</div>
