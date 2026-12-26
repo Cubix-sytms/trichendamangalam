@@ -13,7 +13,9 @@ import { PrintreportService } from '../../../shared/service/printreport.service'
 import { HeaderComponent } from '../../../core/layout/header/header.component';
 import { MatIconModule } from '@angular/material/icon';
 import { ReportData } from '../../../models/poornam-report';
+import { catchError, forkJoin, of } from 'rxjs';
 import { MasterService } from '../../../services/master/master.service';
+import { Vmaster } from '../../../models/vmaster.model';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 
@@ -327,27 +329,103 @@ export class ReportViewComponent implements OnInit {
   // Call your API service to get the report data
   fetchReportData(type: string, fromDate: string, toDate: string): void {
     this.loading = true;
+    if (this.normalizeValue(type).includes('mattinam')) {
+      this.data = [];
+      this.groupedData = {};
+      this.loading = false;
+      return;
+    }
+
     const payLoad = {
       Type: type,
       FromDate: fromDate,
       ToDate: toDate,
     };
-    this.service.getReport(payLoad).subscribe({
-      next: (data) => {
-        console.log('Fetched report data:', data);
+    forkJoin({
+      report: this.service.getReport(payLoad),
+      vmasters: this.masterService.getVmaster().pipe(
+        catchError((error) => {
+          console.error('Error fetching vazhipad master data:', error);
+          return of([] as Vmaster[]);
+        }),
+      ),
+    }).subscribe({
+      next: ({ report, vmasters }) => {
+        console.log('Fetched report data:', report);
         this.loading = false;
-        if (!data || data.length === 0) {
+        if (!report || report.length === 0) {
           this.data = [];
           this.groupedData = {};
           return;
-        } else {
-          this.populateData(data);
         }
+        const filteredData = this.filterOutMattinangal(report, vmasters);
+        if (filteredData.length === 0) {
+          this.data = [];
+          this.groupedData = {};
+          return;
+        }
+        this.populateData(filteredData);
       },
       error: (error) => {
         console.error('Error fetching report data, loading preview:', error);
         this.loading = false;
       },
+    });
+  }
+
+  private normalizeValue(value: unknown): string {
+    return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  private isFlagTrue(value: unknown): boolean {
+    if (value === true || value === 1) return true;
+    const normalized = String(value ?? '').trim().toUpperCase();
+    return normalized === 'Y' || normalized === 'YES' || normalized === 'TRUE' || normalized === '1';
+  }
+
+  private filterOutMattinangal(data: ReportData[], vmasters: Vmaster[]): ReportData[] {
+    const vmById = new Map<string, Vmaster>();
+    const vmByCode = new Map<string, Vmaster>();
+    const mattinamNames = new Set<string>();
+
+    (Array.isArray(vmasters) ? vmasters : []).forEach((vm) => {
+      const id = this.normalizeValue(vm?.VM_Id);
+      const code = this.normalizeValue(vm?.VM_Code);
+      if (id) vmById.set(id, vm);
+      if (code) vmByCode.set(code, vm);
+
+      if (this.isFlagTrue(vm?.VM_Mattinam)) {
+        const name = this.normalizeValue(vm?.VM_Name);
+        const rName = this.normalizeValue(vm?.VM_RName);
+        if (name) mattinamNames.add(name);
+        if (rName) mattinamNames.add(rName);
+      }
+    });
+
+    return (Array.isArray(data) ? data : []).filter((row) => {
+      const r = row as any;
+
+      const directFlag = r?.VM_Mattinam ?? r?.Mattinangal ?? r?.Mattinagal ?? r?.Mattinam;
+      if (directFlag !== undefined && directFlag !== null && directFlag !== '') {
+        return !this.isFlagTrue(directFlag);
+      }
+
+      const rowId = this.normalizeValue(r?.VM_Id ?? r?.VazhId ?? r?.VazhipadId);
+      if (rowId && vmById.has(rowId)) {
+        return !this.isFlagTrue(vmById.get(rowId)?.VM_Mattinam);
+      }
+
+      const rowCode = this.normalizeValue(r?.VM_Code ?? r?.VazhCode ?? r?.VazhipadCode);
+      if (rowCode && vmByCode.has(rowCode)) {
+        return !this.isFlagTrue(vmByCode.get(rowCode)?.VM_Mattinam);
+      }
+
+      const rowName = this.normalizeValue(r?.Vazhipad ?? r?.vazhipad ?? r?.VM_Name ?? r?.VM_RName);
+      if (rowName && mattinamNames.has(rowName)) {
+        return false;
+      }
+
+      return true;
     });
   }
 

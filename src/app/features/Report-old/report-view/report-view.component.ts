@@ -11,6 +11,9 @@ import { SpinnerComponent } from '../../../shared/component/spinner/spinner.comp
 import { PrintreportService } from '../../../shared/service/printreport.service';
 import { HeaderComponent } from '../../../core/layout/header/header.component';
 import { MatIconModule } from '@angular/material/icon';
+import { catchError, forkJoin, of } from 'rxjs';
+import { MasterService } from '../../../services/master/master.service';
+import { Vmaster } from '../../../models/vmaster.model';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 interface ReportData {
@@ -25,7 +28,7 @@ interface ReportData {
   MobileNo: string;
   Type: string;
   Address3: string;
-  VazhiDate:string;
+  VazhiDate: string;
 }
 @Component({
   selector: 'app-report-view',
@@ -65,6 +68,7 @@ export class ReportViewComponent implements OnInit {
     private route: ActivatedRoute,
     private ts: TranslateService,
     private service: ReportService,
+    private masterService: MasterService,
     private router: Router,
 
     private reportPrintservice: PrintreportService,
@@ -92,17 +96,33 @@ export class ReportViewComponent implements OnInit {
   // Call your API service to get the report data
   fetchReportData(type: string, fromDate: string, toDate: string): void {
     this.loading = true;
+    if (this.normalizeValue(type).includes('mattinam')) {
+      this.data = [];
+      this.groupedData = {};
+      this.loading = false;
+      return;
+    }
+
     const payLoad = {
       Type: type,
       FromDate: fromDate,
       ToDate: toDate,
     };
-    this.service.getReport(payLoad).subscribe({
-      next: (data) => {
-        console.log('Fetched report data:', data);
-        this.data = data;
+    forkJoin({
+      report: this.service.getReport(payLoad),
+      vmasters: this.masterService.getVmaster().pipe(
+        catchError((error) => {
+          console.error('Error fetching vazhipad master data:', error);
+          return of([] as Vmaster[]);
+        }),
+      ),
+    }).subscribe({
+      next: ({ report, vmasters }) => {
+        console.log('Fetched report data:', report);
+        const filteredData = this.filterOutMattinangal(report, vmasters);
+        this.data = filteredData;
 
-        const groupedByVtime = this.groupByVtime(data);
+        const groupedByVtime = this.groupByVtime(filteredData);
 
         this.groupedData = this.groupByPrathistaThenVazhipad(groupedByVtime);
 
@@ -111,7 +131,64 @@ export class ReportViewComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error fetching report data:', error);
+        this.loading = false;
       },
+    });
+  }
+
+  private normalizeValue(value: unknown): string {
+    return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  private isFlagTrue(value: unknown): boolean {
+    if (value === true || value === 1) return true;
+    const normalized = String(value ?? '').trim().toUpperCase();
+    return normalized === 'Y' || normalized === 'YES' || normalized === 'TRUE' || normalized === '1';
+  }
+
+  private filterOutMattinangal(data: ReportData[], vmasters: Vmaster[]): ReportData[] {
+    const vmById = new Map<string, Vmaster>();
+    const vmByCode = new Map<string, Vmaster>();
+    const mattinamNames = new Set<string>();
+
+    (Array.isArray(vmasters) ? vmasters : []).forEach((vm) => {
+      const id = this.normalizeValue(vm?.VM_Id);
+      const code = this.normalizeValue(vm?.VM_Code);
+      if (id) vmById.set(id, vm);
+      if (code) vmByCode.set(code, vm);
+
+      if (this.isFlagTrue(vm?.VM_Mattinam)) {
+        const name = this.normalizeValue(vm?.VM_Name);
+        const rName = this.normalizeValue(vm?.VM_RName);
+        if (name) mattinamNames.add(name);
+        if (rName) mattinamNames.add(rName);
+      }
+    });
+
+    return (Array.isArray(data) ? data : []).filter((row) => {
+      const r = row as any;
+
+      const directFlag = r?.VM_Mattinam ?? r?.Mattinangal ?? r?.Mattinagal ?? r?.Mattinam;
+      if (directFlag !== undefined && directFlag !== null && directFlag !== '') {
+        return !this.isFlagTrue(directFlag);
+      }
+
+      const rowId = this.normalizeValue(r?.VM_Id ?? r?.VazhId ?? r?.VazhipadId);
+      if (rowId && vmById.has(rowId)) {
+        return !this.isFlagTrue(vmById.get(rowId)?.VM_Mattinam);
+      }
+
+      const rowCode = this.normalizeValue(r?.VM_Code ?? r?.VazhCode ?? r?.VazhipadCode);
+      if (rowCode && vmByCode.has(rowCode)) {
+        return !this.isFlagTrue(vmByCode.get(rowCode)?.VM_Mattinam);
+      }
+
+      const rowName = this.normalizeValue(r?.Vazhipad ?? r?.vazhipad ?? r?.VM_Name ?? r?.VM_RName);
+      if (rowName && mattinamNames.has(rowName)) {
+        return false;
+      }
+
+      return true;
     });
   }
 
@@ -227,133 +304,133 @@ export class ReportViewComponent implements OnInit {
   generatePDF() {
     this.reportPrintservice.generatePDF();
   }
-exportToExcel(): void {
-  const workbook = XLSX.utils.book_new();
-  const sheetData: any[][] = [];
+  exportToExcel(): void {
+    const workbook = XLSX.utils.book_new();
+    const sheetData: any[][] = [];
 
-  // Header
-  sheetData.push([this.templeName]);
-  sheetData.push([this.templeAddress]);
-  sheetData.push(['POORNAM REPORT']);
-  sheetData.push([
-    `${this.formatDateToDDMMYYYY(this.fromDate)} - ${this.formatDateToDDMMYYYY(this.toDate)}`
-  ]);
-  sheetData.push([]);
-
-  // LOOP: Time Groups
-  Object.keys(this.groupedData).forEach((timeKey, i) => {
-    const timeGroup = this.groupedData[timeKey];
-
-    // Time Heading
-    sheetData.push([`Time: ${this.getTimeForBill(timeKey)}`]);
+    // Header
+    sheetData.push([this.templeName]);
+    sheetData.push([this.templeAddress]);
+    sheetData.push(['POORNAM REPORT']);
+    sheetData.push([
+      `${this.formatDateToDDMMYYYY(this.fromDate)} - ${this.formatDateToDDMMYYYY(this.toDate)}`
+    ]);
     sheetData.push([]);
 
-    // LOOP: Prathista
-    Object.keys(timeGroup).forEach((prathistaKey) => {
-      const prathistaGroup = timeGroup[prathistaKey];
+    // LOOP: Time Groups
+    Object.keys(this.groupedData).forEach((timeKey, i) => {
+      const timeGroup = this.groupedData[timeKey];
 
-      sheetData.push([`Prathista: ${prathistaKey}`]);
+      // Time Heading
+      sheetData.push([`Time: ${this.getTimeForBill(timeKey)}`]);
       sheetData.push([]);
 
-      // LOOP: Vazhipad
-      Object.keys(prathistaGroup).forEach((vazhipadKey) => {
-        const vazhipadGroup = prathistaGroup[vazhipadKey];
+      // LOOP: Prathista
+      Object.keys(timeGroup).forEach((prathistaKey) => {
+        const prathistaGroup = timeGroup[prathistaKey];
 
-        sheetData.push([`Vazhipad: ${vazhipadKey}`]);
+        sheetData.push([`Prathista: ${prathistaKey}`]);
+        sheetData.push([]);
 
-        // Table Header
-        sheetData.push([
-          'Sl No',
-          'Name',
-          'Star',
-          'Gothram',
-          'Qty',
-          'Address',
-          'Type'
-        ]);
+        // LOOP: Vazhipad
+        Object.keys(prathistaGroup).forEach((vazhipadKey) => {
+          const vazhipadGroup = prathistaGroup[vazhipadKey];
 
-        // Table Rows
-        vazhipadGroup.forEach((entry: any, index: number) => {
+          sheetData.push([`Vazhipad: ${vazhipadKey}`]);
+
+          // Table Header
           sheetData.push([
-            index + 1,
-            entry.Name,
-            entry.Star,
-            entry.Address3,
-            entry.Qty,
-            `${entry.Address1} ${entry.Address2} ${entry.MobileNo}`,
-            entry.Type === 'Counter'
-              ? 'CTR'
-              : entry.Type === 'Online'
-              ? 'OL'
-              : entry.Type
+            'Sl No',
+            'Name',
+            'Star',
+            'Gothram',
+            'Qty',
+            'Address',
+            'Type'
           ]);
+
+          // Table Rows
+          vazhipadGroup.forEach((entry: any, index: number) => {
+            sheetData.push([
+              index + 1,
+              entry.Name,
+              entry.Star,
+              entry.Address3,
+              entry.Qty,
+              `${entry.Address1} ${entry.Address2} ${entry.MobileNo}`,
+              entry.Type === 'Counter'
+                ? 'CTR'
+                : entry.Type === 'Online'
+                  ? 'OL'
+                  : entry.Type
+            ]);
+          });
+
+          sheetData.push([]); // space after each vazhipad
         });
 
-        sheetData.push([]); // space after each vazhipad
+        sheetData.push([]); // space after each prathista
       });
 
-      sheetData.push([]); // space after each prathista
+      sheetData.push([]); // space after each time group
     });
 
-    sheetData.push([]); // space after each time group
-  });
+    const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(sheetData);
 
-  const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(sheetData);
+    // Optional: column width
+    worksheet['!cols'] = [
+      { wch: 8 },
+      { wch: 25 },
+      { wch: 15 },
+      { wch: 20 },
+      { wch: 8 },
+      { wch: 40 },
+      { wch: 10 }
+    ];
 
-  // Optional: column width
-  worksheet['!cols'] = [
-    { wch: 8 },
-    { wch: 25 },
-    { wch: 15 },
-    { wch: 20 },
-    { wch: 8 },
-    { wch: 40 },
-    { wch: 10 }
-  ];
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Poornam Report');
 
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Poornam Report');
+    const excelBuffer: any = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array'
+    });
 
-  const excelBuffer: any = XLSX.write(workbook, {
-    bookType: 'xlsx',
-    type: 'array'
-  });
+    const fileData: Blob = new Blob([excelBuffer], {
+      type:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8'
+    });
 
-  const fileData: Blob = new Blob([excelBuffer], {
-    type:
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8'
-  });
+    saveAs(fileData, `Poornam_Report_${new Date().getTime()}.xlsx`);
+  }
+  downloadExcel(data: any[]): void {
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
 
-  saveAs(fileData, `Poornam_Report_${new Date().getTime()}.xlsx`);
-}
-downloadExcel(data: any[]): void {
-  const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
+    const workbook: XLSX.WorkBook = {
+      Sheets: { 'Poornam Report': worksheet },
+      SheetNames: ['Poornam Report'],
+    };
 
-  const workbook: XLSX.WorkBook = {
-    Sheets: { 'Poornam Report': worksheet },
-    SheetNames: ['Poornam Report'],
-  };
+    const excelBuffer: any = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array',
+    });
 
-  const excelBuffer: any = XLSX.write(workbook, {
-    bookType: 'xlsx',
-    type: 'array',
-  });
+    const blob: Blob = new Blob([excelBuffer], {
+      type:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8',
+    });
 
-  const blob: Blob = new Blob([excelBuffer], {
-    type:
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8',
-  });
+    saveAs(blob, `Poornam_Report_${new Date()}.xlsx`);
+  }
+  formatDate(date: string): string {
+    if (!date) return '';
 
-  saveAs(blob, `Poornam_Report_${new Date()}.xlsx`);
-}
-formatDate(date: string): string {
-  if (!date) return '';
+    const d = new Date(date); // converts ISO date properly
 
-  const d = new Date(date); // converts ISO date properly
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
 
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-
-  return `${day}/${month}/${year}`;
-}
+    return `${day}/${month}/${year}`;
+  }
 }
