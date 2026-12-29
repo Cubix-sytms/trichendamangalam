@@ -18,19 +18,17 @@
     <div class="preview-actions">
       <!-- Common Columns Dropdown -->
       <div class="column-picker-wrapper common-column-picker">
-        <button
-          type="button"
-          class="columns-btn"
-          (click)="toggleColumnDropdown($event)"
-          aria-label="Toggle Common Columns"
-        >
-          <svg class="columns-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="columns-btn" (click)="toggleColumnDropdown($event)"
+          aria-label="Toggle Common Columns">
+          <svg class="columns-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
             <line x1="9" y1="3" x2="9" y2="21"></line>
             <line x1="15" y1="3" x2="15" y2="21"></line>
           </svg>
           <span class="columns-btn-text">Common Columns ({{ visibleColumnCount }}/{{ totalColumnCount }})</span>
-          <svg class="chevron-icon" [class.rotated]="showColumnDropdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="chevron-icon" [class.rotated]="showColumnDropdown" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
@@ -42,11 +40,7 @@
           </div>
           <div class="column-dropdown-body">
             <label class="column-menu-item" *ngFor="let col of columnList">
-              <input
-                type="checkbox"
-                [checked]="columns[col.key]"
-                (change)="toggleColumn(col.key)"
-              />
+              <input type="checkbox" [checked]="columns[col.key]" (change)="toggleColumn(col.key)" />
               <span class="column-item-label">{{ col.label }}</span>
             </label>
           </div>
@@ -54,14 +48,9 @@
       </div>
 
       <!-- Back Button -->
-      <button
-        type="button"
-        class="action-btn"
-        matTooltip="Back to previous page"
-        (click)="goBack()"
-        aria-label="Back"
-      >
-        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="action-btn" matTooltip="Back to previous page" (click)="goBack()" aria-label="Back">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
@@ -69,14 +58,9 @@
       </button>
 
       <!-- Print Button -->
-      <button
-        type="button"
-        class="action-btn"
-        matTooltip="Make Print"
-        (click)="generatePDF()"
-        aria-label="Print"
-      >
-        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="action-btn" matTooltip="Make Print" (click)="generatePDF()" aria-label="Print">
+        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 6 2 18 2 18 9"></polyline>
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
           <rect x="6" y="14" width="12" height="8"></rect>
@@ -85,13 +69,8 @@
       </button>
 
       <!-- Export to Excel Button -->
-      <button
-        type="button"
-        class="action-btn"
-        matTooltip="Export to Excel"
-        (click)="exportToExcel()"
-        aria-label="Export to Excel"
-      >
+      <button type="button" class="action-btn" matTooltip="Export to Excel" (click)="exportToExcel()"
+        aria-label="Export to Excel">
         <svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
           <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
           <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
@@ -135,14 +114,11 @@
 
             <!-- Per-Table Column Picker for Credit -->
             <div class="table-column-picker credit-table-column-picker no-print">
-              <button
-                type="button"
-                class="columns-btn credit-columns-btn"
+              <button type="button" class="columns-btn credit-columns-btn"
                 [class.has-custom-columns]="hasTableCustomOverrides('credit')"
-                (click)="toggleTableDropdown('credit', $event)"
-                aria-label="Toggle columns for Credit Report"
-              >
-                <svg class="columns-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                (click)="toggleTableDropdown('credit', $event)" aria-label="Toggle columns for Credit Report">
+                <svg class="columns-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                   <line x1="9" y1="3" x2="9" y2="21"></line>
                   <line x1="15" y1="3" x2="15" y2="21"></line>
@@ -150,39 +126,27 @@
                 <span class="columns-btn-text">
                   Columns ({{ getTableVisibleColumnCount('credit') }}/{{ totalColumnCount }})
                 </span>
-                <span
-                  *ngIf="hasTableCustomOverrides('credit')"
-                  class="custom-tag"
-                  title="Customized for this section"
-                >Custom</span>
-                <svg class="chevron-icon" [class.rotated]="openTableDropdownKey === 'credit'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <span *ngIf="hasTableCustomOverrides('credit')" class="custom-tag"
+                  title="Customized for this section">Custom</span>
+                <svg class="chevron-icon" [class.rotated]="openTableDropdownKey === 'credit'" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
 
-              <div
-                class="column-menu-dropdown credit-dropdown-panel"
-                *ngIf="openTableDropdownKey === 'credit'"
-                (click)="$event.stopPropagation()"
-              >
+              <div class="column-menu-dropdown credit-dropdown-panel" *ngIf="openTableDropdownKey === 'credit'"
+                (click)="$event.stopPropagation()">
                 <div class="credit-dropdown-header">
                   <span class="credit-dropdown-title">{{ "Report Name.Member due/credit" | translate }}</span>
-                  <button
-                    *ngIf="hasTableCustomOverrides('credit')"
-                    type="button"
-                    class="reset-common-btn"
-                    (click)="resetTableColumns('credit', $event)"
-                  >
+                  <button *ngIf="hasTableCustomOverrides('credit')" type="button" class="reset-common-btn"
+                    (click)="resetTableColumns('credit', $event)">
                     Reset to Common
                   </button>
                 </div>
                 <div class="credit-dropdown-body">
                   <label class="column-menu-item" *ngFor="let col of columnList">
-                    <input
-                      type="checkbox"
-                      [checked]="isColumnVisible('credit', col.key)"
-                      (change)="toggleTableColumn('credit', col.key, $event)"
-                    />
+                    <input type="checkbox" [checked]="isColumnVisible('credit', col.key)"
+                      (change)="toggleTableColumn('credit', col.key, $event)" />
                     <span class="column-item-label">{{ col.label }}</span>
                   </label>
                 </div>
@@ -202,17 +166,21 @@
             </thead>
             <tbody>
               <tr *ngFor="let member of (isPrinting ? data : getPaginatedEntries('credit', data))">
-                <td *ngIf="isColumnVisible('credit', 'name')">{{ member.Name }}<ng-container *ngIf="member.Name2">,<br>{{ member.Name2 }}</ng-container><ng-container *ngIf="member.Name3">,<br>{{ member.Name3 }}</ng-container></td>
+                <td *ngIf="isColumnVisible('credit', 'name')">{{ member.Name }}<ng-container
+                    *ngIf="member.Name2">,<br>{{ member.Name2 }}</ng-container><ng-container
+                    *ngIf="member.Name3">,<br>{{ member.Name3 }}</ng-container></td>
                 <td *ngIf="isColumnVisible('credit', 'mobile')">{{ member.MobileNo }}</td>
                 <td *ngIf="isColumnVisible('credit', 'due')" class="number">{{ member.Due }}</td>
                 <td *ngIf="isColumnVisible('credit', 'paid')" class="number">{{ member.Paid }}</td>
-                <td *ngIf="isColumnVisible('credit', 'balance')" class="number">{{ (member.Due - member.Paid) < 0 ? 0 : (member.Due - member.Paid) }}</td>
+                <td *ngIf="isColumnVisible('credit', 'balance')" class="number">{{ (member.Due - member.Paid) < 0 ? 0 :
+                    (member.Due - member.Paid) }}</td>
               </tr>
               <tr>
                 <td [attr.colspan]="getLeadingColspan('credit')" class="Due total">
                   {{ "Report Name.TOTAL" | translate }}:
                   <span class="row-count-text no-print" *ngIf="data.length > 0">
-                    (Showing {{ getRangeStart('credit', data) }}–{{ getRangeEnd('credit', data) }} of {{ data.length }} records)
+                    (Showing {{ getRangeStart('credit', data) }}–{{ getRangeEnd('credit', data) }} of {{ data.length }}
+                    records)
                   </span>
                   <span class="row-count-text print-only" *ngIf="isPrinting">
                     ({{ data.length }} records)
@@ -245,12 +213,8 @@
             <div class="pagination-info">
               <span class="rows-label">Rows per page:</span>
               <div class="select-container">
-                <select
-                  class="page-size-select"
-                  [value]="getPageSize('credit')"
-                  (change)="onPageSizeChange('credit', $any($event.target).value)"
-                  aria-label="Rows per page"
-                >
+                <select class="page-size-select" [value]="getPageSize('credit')"
+                  (change)="onPageSizeChange('credit', $any($event.target).value)" aria-label="Rows per page">
                   <option [value]="5">5</option>
                   <option [value]="10">10</option>
                   <option [value]="25">25</option>
@@ -261,41 +225,30 @@
               </div>
               <span class="pagination-divider">|</span>
               <span class="showing-label">
-                Showing {{ getRangeStart('credit', data) }}–{{ getRangeEnd('credit', data) }} of {{ data.length }} records
+                Showing {{ getRangeStart('credit', data) }}–{{ getRangeEnd('credit', data) }} of {{ data.length }}
+                records
               </span>
             </div>
 
             <div class="pagination-buttons">
-              <button
-                type="button"
-                class="page-btn page-nav-btn"
-                [disabled]="getCurrentPage('credit') === 1"
-                (click)="prevPage('credit')"
-                aria-label="Previous Page"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <button type="button" class="page-btn page-nav-btn" [disabled]="getCurrentPage('credit') === 1"
+                (click)="prevPage('credit')" aria-label="Previous Page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
                   <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
               </button>
 
-              <button
-                *ngFor="let p of getPages('credit', data)"
-                type="button"
-                class="page-btn page-num-btn"
-                [class.active]="p === getCurrentPage('credit')"
-                (click)="goToPage('credit', p)"
-              >
+              <button *ngFor="let p of getPages('credit', data)" type="button" class="page-btn page-num-btn"
+                [class.active]="p === getCurrentPage('credit')" (click)="goToPage('credit', p)">
                 {{ p }}
               </button>
 
-              <button
-                type="button"
-                class="page-btn page-nav-btn"
+              <button type="button" class="page-btn page-nav-btn"
                 [disabled]="getCurrentPage('credit') === getTotalPages('credit', data)"
-                (click)="nextPage('credit', data)"
-                aria-label="Next Page"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                (click)="nextPage('credit', data)" aria-label="Next Page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
               </button>
@@ -327,12 +280,14 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let bill of (isPrinting ? pendingCreditBills : getPaginatedEntries('pending', pendingCreditBills))">
+              <tr
+                *ngFor="let bill of (isPrinting ? pendingCreditBills : getPaginatedEntries('pending', pendingCreditBills))">
                 <td>{{ bill.BillDate }}</td>
                 <td>{{ bill.BillNo }}</td>
                 <td>{{ bill.VazhiDate }}</td>
                 <td>{{ bill.Vazhipad }}</td>
-                <td>{{ bill.Name }}<ng-container *ngIf="bill.Name2">,<br>{{ bill.Name2 }}</ng-container><ng-container *ngIf="bill.Name3">,<br>{{ bill.Name3 }}</ng-container></td>
+                <td>{{ bill.Name }}<ng-container *ngIf="bill.Name2">,<br>{{ bill.Name2 }}</ng-container><ng-container
+                    *ngIf="bill.Name3">,<br>{{ bill.Name3 }}</ng-container></td>
                 <td>{{ bill.MobileNo }}</td>
                 <td class="number">{{ bill.Amount | number : "1.2-2" }}</td>
               </tr>
@@ -340,12 +295,14 @@
                 <td colspan="6" class="Due total">
                   {{ "Report Name.TOTAL" | translate }}:
                   <span class="row-count-text no-print" *ngIf="pendingCreditBills.length > 0">
-                    (Showing {{ getRangeStart('pending', pendingCreditBills) }}–{{ getRangeEnd('pending', pendingCreditBills) }} of {{ pendingCreditBills.length }} records)
+                    (Showing {{ getRangeStart('pending', pendingCreditBills) }}–{{ getRangeEnd('pending',
+                    pendingCreditBills) }} of {{ pendingCreditBills.length }} records)
                   </span>
                 </td>
                 <td class="total number">
                   {{ getPendingPageTotalAmount() | number : "1.2-2" }}
-                  <span *ngIf="!isPrinting && pendingCreditBills.length > getPageSize('pending')" class="overall-subtotal">
+                  <span *ngIf="!isPrinting && pendingCreditBills.length > getPageSize('pending')"
+                    class="overall-subtotal">
                     (Overall: {{ getAllPendingTotalAmount() | number : "1.2-2" }})
                   </span>
                 </td>
@@ -357,12 +314,8 @@
             <div class="pagination-info">
               <span class="rows-label">Rows per page:</span>
               <div class="select-container">
-                <select
-                  class="page-size-select"
-                  [value]="getPageSize('pending')"
-                  (change)="onPageSizeChange('pending', $any($event.target).value)"
-                  aria-label="Rows per page"
-                >
+                <select class="page-size-select" [value]="getPageSize('pending')"
+                  (change)="onPageSizeChange('pending', $any($event.target).value)" aria-label="Rows per page">
                   <option [value]="5">5</option>
                   <option [value]="10">10</option>
                   <option [value]="25">25</option>
@@ -373,41 +326,31 @@
               </div>
               <span class="pagination-divider">|</span>
               <span class="showing-label">
-                Showing {{ getRangeStart('pending', pendingCreditBills) }}–{{ getRangeEnd('pending', pendingCreditBills) }} of {{ pendingCreditBills.length }} records
+                Showing {{ getRangeStart('pending', pendingCreditBills) }}–{{ getRangeEnd('pending', pendingCreditBills)
+                }} of {{ pendingCreditBills.length }} records
               </span>
             </div>
 
             <div class="pagination-buttons">
-              <button
-                type="button"
-                class="page-btn page-nav-btn"
-                [disabled]="getCurrentPage('pending') === 1"
-                (click)="prevPage('pending')"
-                aria-label="Previous Page"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <button type="button" class="page-btn page-nav-btn" [disabled]="getCurrentPage('pending') === 1"
+                (click)="prevPage('pending')" aria-label="Previous Page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
                   <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
               </button>
 
-              <button
-                *ngFor="let p of getPages('pending', pendingCreditBills)"
-                type="button"
-                class="page-btn page-num-btn"
-                [class.active]="p === getCurrentPage('pending')"
-                (click)="goToPage('pending', p)"
-              >
+              <button *ngFor="let p of getPages('pending', pendingCreditBills)" type="button"
+                class="page-btn page-num-btn" [class.active]="p === getCurrentPage('pending')"
+                (click)="goToPage('pending', p)">
                 {{ p }}
               </button>
 
-              <button
-                type="button"
-                class="page-btn page-nav-btn"
+              <button type="button" class="page-btn page-nav-btn"
                 [disabled]="getCurrentPage('pending') === getTotalPages('pending', pendingCreditBills)"
-                (click)="nextPage('pending', pendingCreditBills)"
-                aria-label="Next Page"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                (click)="nextPage('pending', pendingCreditBills)" aria-label="Next Page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
               </button>
@@ -430,7 +373,8 @@
       <!-- EMPTY STATE MESSAGE WHEN NO REPORT IS AVAILABLE -->
       <div class="no-data-card no-print" *ngIf="!loading && !hasAnyData()">
         <div class="no-data-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="9" y1="15" x2="15" y2="15"></line>
@@ -441,7 +385,8 @@
         <h3 class="no-data-title">No Report Available</h3>
         <p class="no-data-desc">
           There are no credit report records available for the selected date range
-          <span *ngIf="fromDate && toDate">({{ formatDateToDDMMYYYY(fromDate) }} to {{ formatDateToDDMMYYYY(toDate) }})</span>.
+          <span *ngIf="fromDate && toDate">({{ formatDateToDDMMYYYY(fromDate) }} to {{ formatDateToDDMMYYYY(toDate)
+            }})</span>.
         </p>
       </div>
       <div class="no-data-print-text print-only" *ngIf="!hasAnyData()">

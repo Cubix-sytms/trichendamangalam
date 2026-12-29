@@ -19,6 +19,7 @@ import { MembersReport } from '../../../models/members.model';
 import { PrintreportService } from '../../../shared/service/printreport.service';
 import { SpinnerComponent } from '../../../shared/component/spinner/spinner.component';
 
+import { catchError, forkJoin, of } from 'rxjs';
 import * as XLSX from 'xlsx';
 import {saveAs} from 'file-saver';
 import { MatIconModule } from '@angular/material/icon';
@@ -131,15 +132,51 @@ export class DevoteeCreditcollectioReportComponent {
 
   fetchReportData(type: string, fromDate: string, toDate: string): void {
     this.loading = true;
-    const payLoad = {
+    const devoteePayload = {
       Type: 'DevotteCreditCollect',
       FromDate: fromDate,
       ToDate: toDate,
     };
-    this.service.getReport(payLoad).subscribe({
-      next: (data) => {
-        const rows = Array.isArray(data) ? data : [];
-        this.data = [...rows].sort((a: any, b: any) =>
+    const creditPayload = {
+      Type: 'CreditCollect',
+      FromDate: fromDate,
+      ToDate: toDate,
+    };
+    forkJoin({
+      devoteeData: this.service.getReport(devoteePayload).pipe(catchError(() => of([]))),
+      creditData: this.service.getReport(creditPayload).pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ devoteeData, creditData }) => {
+        const devoteeRows = Array.isArray(devoteeData) ? devoteeData : [];
+        const creditRows = Array.isArray(creditData) ? creditData : [];
+        const normalizeDate = (val: unknown): string => {
+          const s = String(val ?? '').trim();
+          const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+          if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+          const ymd = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+          if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+          return s.toLowerCase();
+        };
+        const rowKey = (item: any): string =>
+          [
+            String(item?.BillNo ?? '').trim().toLowerCase(),
+            normalizeDate(item?.BillDate),
+            Number(item?.Amount ?? 0).toFixed(2),
+            String(item?.MobileNo ?? '').trim().toLowerCase(),
+            String(item?.Name ?? '').trim().toLowerCase(),
+          ].join('|');
+
+        const seen = new Set<string>();
+        const merged: any[] = [];
+        for (const row of [...devoteeRows, ...creditRows]) {
+          const key = rowKey(row);
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(row);
+          }
+        }
+
+        this.data = merged.sort((a: any, b: any) =>
           String(a?.BillNo ?? '').localeCompare(String(b?.BillNo ?? ''), undefined, {
             numeric: true,
             sensitivity: 'base',

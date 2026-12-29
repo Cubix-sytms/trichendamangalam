@@ -126,8 +126,16 @@ export class CreditcollectionComponent {
             this.clearCreditCollectionData();
             return of(null);
           }
-          const currentMid = (this.CreditForm.get('MID')?.value ?? '').toString().trim();
-          return this.fetchDueRowsWithFallback(searchValue, currentMid);
+          const formMobile = (this.CreditForm.get('Mobile')?.value ?? '').toString().trim();
+          const formMid =
+            formMobile && formMobile === searchValue
+              ? (this.CreditForm.get('MID')?.value ?? '').toString().trim()
+              : '';
+          return this.resolveMidForSearch(searchValue, formMid).pipe(
+            switchMap((resolvedMid) =>
+              this.fetchDueRowsWithFallback(searchValue, resolvedMid)
+            )
+          );
         })
       )
       .subscribe((res) => {
@@ -217,6 +225,24 @@ export class CreditcollectionComponent {
     return mode === 'due' || mode === 'cr' || mode === 'credit/due' || paidStatus === 'N';
   }
 
+  private resolveMidForSearch(searchValue: string, knownMid?: string): Observable<string> {
+    const cleanKnown = (knownMid ?? '').trim();
+    if (cleanKnown) {
+      return of(cleanKnown);
+    }
+    if (!/^\d{10}$/.test(searchValue)) {
+      return of('');
+    }
+    return this.service
+      .getMaster({ Type: 'DevoteeNameStar', Code: searchValue })
+      .pipe(
+        map((data: any) =>
+          Array.isArray(data) && data.length > 0 ? String(data[0]?.MID ?? '').trim() : ''
+        ),
+        catchError(() => of(''))
+      );
+  }
+
   private clearCreditCollectionData() {
     this.allData = [];
     this.creditCollectionData = [];
@@ -236,10 +262,17 @@ export class CreditcollectionComponent {
       this.clearCreditCollectionData();
       return;
     }
-    const cleanMid = (matchedMid ?? this.CreditForm.get('MID')?.value ?? '')
+    const formMobile = (this.CreditForm.get('Mobile')?.value ?? '').toString().trim();
+    const cleanMid = (
+      matchedMid ??
+      (formMobile && formMobile === searchValue ? this.CreditForm.get('MID')?.value : '') ??
+      ''
+    )
       .toString()
       .trim();
-    this.fetchDueRowsWithFallback(searchValue, cleanMid).subscribe({
+    this.resolveMidForSearch(searchValue, cleanMid)
+      .pipe(switchMap((resolvedMid) => this.fetchDueRowsWithFallback(searchValue, resolvedMid)))
+      .subscribe({
       next: (res) => {
         this.applyCreditCollectionData(
           res.rows,

@@ -64,6 +64,9 @@ export class NadavaravuComponent implements OnInit {
   duplicateBillFlag: boolean = false;
   printerLayOut: string | null;
   selectedAmount: number | null | undefined = null;
+  isRegisteredDevotee = false;
+  verifiedMemberId = '';
+  private lastVerifiedMobile = '';
   imageUrls = window.location.origin + '/assets/images/temple-logo.jpeg';
   private destroyRef = inject(DestroyRef);
 
@@ -100,6 +103,7 @@ export class NadavaravuComponent implements OnInit {
     this.nadavaravForm = this.fb.group({
       BillNo: [''],
       Name: ['', [Validators.required]],
+      Mobile: [''],
       Star: [''],
       Address: [''],
       Description: [''],
@@ -126,6 +130,7 @@ export class NadavaravuComponent implements OnInit {
     this.getStar();
     this.getNadavaravuItem();
     this.setupConditionalValidationForItemValue();
+    this.setupCreditMemberValidation();
     this.getNadavaravuData();
     // console.log(this.lang)
   }
@@ -146,8 +151,86 @@ export class NadavaravuComponent implements OnInit {
       });
   }
 
+  setupCreditMemberValidation() {
+    this.nadavaravForm.get('Mobile')?.valueChanges.subscribe((rawMobile: any) => {
+      const mobile = String(rawMobile ?? '').trim();
+      if (mobile !== this.lastVerifiedMobile) {
+        this.isRegisteredDevotee = false;
+        this.verifiedMemberId = '';
+        if (this.nadavaravForm.get('TrnsMode')?.value === 'CR') {
+          this.nadavaravForm.patchValue({ TrnsMode: 'CS' }, { emitEvent: false });
+        }
+      }
+      if (/^[0-9]{10}$/.test(mobile)) {
+        this.verifyCreditMember(mobile, false);
+      }
+    });
+
+    this.nadavaravForm.get('TrnsMode')?.valueChanges.subscribe((mode: any) => {
+      if (mode !== 'CR') return;
+      if (this.isRegisteredDevotee) return;
+
+      const mobile = String(this.nadavaravForm.get('Mobile')?.value ?? '').trim();
+      if (/^[0-9]{10}$/.test(mobile)) {
+        this.verifyCreditMember(mobile, true);
+      } else {
+        this.nadavaravForm.patchValue({ TrnsMode: 'CS' }, { emitEvent: false });
+        this.notification.error(
+          'Only registered Devotee/Member in Devotee Ledger can select Credit/Due payment mode.',
+          'Nadavarav'
+        );
+      }
+    });
+  }
+
+  private verifyCreditMember(mobile: string, notifyIfInvalid: boolean) {
+    this.service.getMaster({ Type: 'DevoteeNameStar', Code: mobile }).subscribe({
+      next: (res: any) => {
+        const currentMobile = String(this.nadavaravForm.get('Mobile')?.value ?? '').trim();
+        if (currentMobile !== mobile) return;
+
+        if (Array.isArray(res) && res.length > 0 && Number(res[0]?.MID) > 0) {
+          this.isRegisteredDevotee = true;
+          this.verifiedMemberId = String(res[0].MID);
+          this.lastVerifiedMobile = mobile;
+        } else {
+          this.isRegisteredDevotee = false;
+          this.verifiedMemberId = '';
+          this.lastVerifiedMobile = '';
+          if (notifyIfInvalid || this.nadavaravForm.get('TrnsMode')?.value === 'CR') {
+            this.nadavaravForm.patchValue({ TrnsMode: 'CS' }, { emitEvent: false });
+            this.notification.error(
+              'Only registered Devotee/Member in Devotee Ledger can select Credit/Due payment mode.',
+              'Nadavarav'
+            );
+          }
+        }
+      },
+      error: () => {
+        this.isRegisteredDevotee = false;
+        this.verifiedMemberId = '';
+        this.lastVerifiedMobile = '';
+        if (notifyIfInvalid || this.nadavaravForm.get('TrnsMode')?.value === 'CR') {
+          this.nadavaravForm.patchValue({ TrnsMode: 'CS' }, { emitEvent: false });
+          this.notification.error(
+            'Only registered Devotee/Member in Devotee Ledger can select Credit/Due payment mode.',
+            'Nadavarav'
+          );
+        }
+      },
+    });
+  }
+
   onSubmit() {
     this.duplicateBillFlag = false;
+    if (this.nadavaravForm.value?.TrnsMode === 'CR' && !this.isRegisteredDevotee) {
+      this.nadavaravForm.patchValue({ TrnsMode: 'CS' }, { emitEvent: false });
+      this.notification.error(
+        'Only registered Devotee/Member in Devotee Ledger can select Credit/Due payment mode.',
+        'Nadavarav'
+      );
+      return;
+    }
     if (this.nadavaravForm.invalid) {
       this.notification.error(
         'Please fill the form before saving.',
@@ -214,9 +297,13 @@ export class NadavaravuComponent implements OnInit {
   }
 
   resetForm() {
+    this.isRegisteredDevotee = false;
+    this.verifiedMemberId = '';
+    this.lastVerifiedMobile = '';
     this.nadavaravForm.reset({
       BillNo: '',
       Name: '',
+      Mobile: '',
       Star: '',
       Address: '',
       Description: '',

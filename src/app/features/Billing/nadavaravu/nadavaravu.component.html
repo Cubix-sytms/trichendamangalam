@@ -62,6 +62,11 @@
               <input id="nv-description" type="text" formControlName="Description"
                 [placeholder]="'PLACEHOLDER.Description' | translate" />
             </div>
+            <div class="nv-field nv-span-2">
+              <label for="nv-mobile">{{ 'PLACEHOLDER.PHONE' | translate }}</label>
+              <input id="nv-mobile" type="text" formControlName="Mobile" maxlength="10" inputmode="numeric"
+                [placeholder]="'PLACEHOLDER.MOBILENUMBER' | translate" />
+            </div>
           </div>
 
           <div class="nv-section-label nv-divider-label">ITEM &amp; RECEIPT DETAILS</div>
@@ -116,7 +121,10 @@
                 <option value="CS">{{ 'Cash' | translate }}</option>
                 <option value="UP">{{ 'UPI' | translate }}</option>
                 <option value="DE">{{ 'Debit' | translate }}</option>
-                <option value="CR">{{ 'Credit' | translate }}</option>
+                <option value="CR" [disabled]="!isRegisteredDevotee"
+                  [attr.title]="!isRegisteredDevotee ? 'Enter a registered devotee/member mobile number from Devotee Ledger to enable Credit' : null">
+                  {{ 'Credit' | translate }}
+                </option>
                 <option value="CH">{{ 'Cheque' | translate }}</option>
                 <option value="ON">{{ 'Bank' | translate }}</option>
               </select>

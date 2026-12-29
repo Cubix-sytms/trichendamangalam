@@ -13,6 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { catchError, forkJoin, of } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import {
@@ -90,25 +91,60 @@ export class ReportCreditCollectionComponent {
 
  // Call your API service to get the report data
   fetchReportData(type: string, fromDate: string, toDate: string): void {
-    const payLoad = {
+    const creditPayload = {
       Type: 'CreditCollect',
       FromDate: fromDate,
       ToDate: toDate,
     };
-    this.service.getReport(payLoad).subscribe({
-      next: (data) => {
-        console.log('Fetched report data:', data);
-        this.data=data;
-         this.data = data.sort((a: any, b: any) =>
-        a.BillNo.localeCompare(b.BillNo, undefined, { numeric: true, sensitivity: 'base' })
+    const devoteePayload = {
+      Type: 'DevotteCreditCollect',
+      FromDate: fromDate,
+      ToDate: toDate,
+    };
+    forkJoin({
+      creditData: this.service.getReport(creditPayload).pipe(catchError(() => of([]))),
+      devoteeData: this.service.getReport(devoteePayload).pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ creditData, devoteeData }) => {
+        console.log('Fetched report data:', { creditData, devoteeData });
+        const creditRows = Array.isArray(creditData) ? creditData : [];
+        const devoteeRows = Array.isArray(devoteeData) ? devoteeData : [];
+        const normalizeDate = (val: unknown): string => {
+          const s = String(val ?? '').trim();
+          const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+          if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+          const ymd = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+          if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+          return s.toLowerCase();
+        };
+        const rowKey = (item: any): string =>
+          [
+            String(item?.BillNo ?? '').trim().toLowerCase(),
+            normalizeDate(item?.BillDate),
+            Number(item?.Amount ?? 0).toFixed(2),
+            String(item?.MobileNo ?? '').trim().toLowerCase(),
+            String(item?.Name ?? '').trim().toLowerCase(),
+          ].join('|');
+
+        const seen = new Set<string>();
+        const merged: any[] = [];
+        for (const row of [...creditRows, ...devoteeRows]) {
+          const key = rowKey(row);
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(row);
+          }
+        }
+
+        this.data = merged.sort((a: any, b: any) =>
+          String(a?.BillNo ?? '').localeCompare(String(b?.BillNo ?? ''), undefined, { numeric: true, sensitivity: 'base' })
         );
         this.currentPage = 1;
         this.filteredData = this.data.filter(item => item.TrnsMode === 'CR');
-        this.dataSource.data = this.data
-        console.log( this.dataSource.data)
-        this.length =this.data .length;
+        this.dataSource.data = this.data;
+        console.log(this.dataSource.data);
+        this.length = this.data.length;
         this.dataSource.paginator = this.paginator;
-
       },
       error: (error) => {
         console.error('Error fetching report data:', error);

@@ -133,7 +133,10 @@
             <option value="CS">{{ 'Cash' | translate }}</option>
             <option value="UP">{{ 'UPI' | translate }}</option>
             <option value="DE">{{ 'Debit' | translate }}</option>
-            <option value="CR">{{ 'Credit' | translate }}</option>
+            <option value="CR" [disabled]="!canSelectCredit"
+              [attr.title]="!canSelectCredit ? 'Add a registered devotee/member from Devotee Ledger to enable Credit' : null">
+              {{ 'Credit' | translate }}
+            </option>
             <option value="CH">{{ 'Cheque' | translate }}</option>
             <!-- <option value="MO">{{ 'Money order' | translate }}</option> -->
             <option value="ON">{{ 'Bank' | translate }}</option>

@@ -105,6 +105,8 @@ export class FixedbottomComponent implements OnInit {
   role: string | null;
   receivedBooleanValue: boolean;
   memberId: string | null;
+  isRegisteredDevotee = false;
+  private lastVerifiedMobile = '';
   allvazhipad: any[] = [];
   gothramMaster: any[] = [];
   activeGothram: Gothram[] = [];
@@ -211,13 +213,24 @@ export class FixedbottomComponent implements OnInit {
     this.receiptPrinrservice.memberId$.subscribe((id) => {
       this.memberId = id;
       if (Number(this.memberId) > 0) {
+        this.isRegisteredDevotee = true;
+        this.lastVerifiedMobile = String(
+          this.customerdetailsForBillingForm.get('Mobile')?.value ?? '',
+        ).trim();
         this.customerdetailsForBillingForm.patchValue({
           Memberid: this.memberId,
         });
+        this.removeNotRegisteredError();
       } else {
+        this.isRegisteredDevotee = false;
+        this.lastVerifiedMobile = '';
         this.customerdetailsForBillingForm.patchValue({
           Memberid: '0',
         });
+        if (this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR') {
+          this.customerdetailsForBillingForm.patchValue({ Trnsmode: 'CS' });
+          this.trnsmodeSignal.set('CS');
+        }
       }
     });
     this.subscription.add(
@@ -226,7 +239,6 @@ export class FixedbottomComponent implements OnInit {
         this.loggedInUserLastBillNumber();
       }),
     );
-    this.subscribeToTrnsmodeChanges();
     this.printReceipt();
     // this.resetForm();
     this.cancelPrintRecipt();
@@ -236,12 +248,24 @@ export class FixedbottomComponent implements OnInit {
   }
 
   refreshData() {
+    this.isRegisteredDevotee = false;
+    this.lastVerifiedMobile = '';
     this.customerdetailsForBillingForm.patchValue({
       Mobile: '',
+      Memberid: '0',
     });
+    if (this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR') {
+      this.customerdetailsForBillingForm.patchValue({ Trnsmode: 'CS' });
+      this.trnsmodeSignal.set('CS');
+    }
     this.mobileNumber = '';
     this.memberDevoteeCheck = false;
     // Call your API or update logic here
+  }
+
+  get canSelectCredit(): boolean {
+    const memberId = Number(this.customerdetailsForBillingForm?.get('Memberid')?.value ?? 0);
+    return this.isRegisteredDevotee && memberId > 0;
   }
 
   cancelPrintRecipt() {
@@ -744,6 +768,22 @@ ${group.thithi
 
         // 🟥 When CREDIT selected
         if (mode === 'CR') {
+          if (!this.canSelectCredit) {
+            const mobileVal = String(
+              this.customerdetailsForBillingForm.get('Mobile')?.value ?? '',
+            ).trim();
+            if (/^[0-9]{10}$/.test(mobileVal)) {
+              this.checkMobileCreditEligibility(true);
+            } else {
+              this.customerdetailsForBillingForm.patchValue(
+                { Trnsmode: 'CS', PaidStatus: 'Y' },
+                { emitEvent: false },
+              );
+              this.trnsmodeSignal.set('CS');
+              this.addNotRegisteredError(true);
+            }
+            return;
+          }
           this.customerdetailsForBillingForm.patchValue({
             PaidStatus: 'N',
             Instno: '',
@@ -753,9 +793,7 @@ ${group.thithi
           this.setCreditValidators();
           this.clearChequeValidators();
           this.clearUpiValidators();
-
-          // Check if already typed 10 digits
-          this.checkMobileCreditEligibility();
+          this.removeNotRegisteredError();
           return;
         }
 
@@ -781,6 +819,18 @@ ${group.thithi
   }
 
   onSubmit() {
+    if (
+      this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR' &&
+      !this.canSelectCredit
+    ) {
+      this.customerdetailsForBillingForm.patchValue(
+        { Trnsmode: 'CS', PaidStatus: 'Y' },
+        { emitEvent: false },
+      );
+      this.trnsmodeSignal.set('CS');
+      this.addNotRegisteredError(true);
+      return;
+    }
     if (this.customerdetailsForBillingForm.invalid) {
       this.showValidationErrors();
       this.markAllFieldsAsTouched();
@@ -979,6 +1029,8 @@ ${group.thithi
   }
 
   resetForm() {
+    this.isRegisteredDevotee = false;
+    this.lastVerifiedMobile = '';
     this.customerdetailsForBillingForm.reset();
     const today = this.getFormattedDate(new Date());
     this.trnsmodeSignal.set('CS');
@@ -2307,13 +2359,19 @@ ${group.thithi
 
     if (mode === 'CR') {
       if (!mobile) {
-        mobileControl?.setErrors({ required: true });
-        mobileControl?.markAsTouched();
-        this.showMobileErrors();
+        this.isRegisteredDevotee = false;
+        this.customerdetailsForBillingForm.patchValue({ Memberid: '0' });
+        trnsmodeControl?.patchValue('CS', { emitEvent: false });
+        this.trnsmodeSignal.set('CS');
+        this.addNotRegisteredError(true);
         return;
       }
 
       if (!/^[0-9]{10}$/.test(mobile)) {
+        this.isRegisteredDevotee = false;
+        this.customerdetailsForBillingForm.patchValue({ Memberid: '0' });
+        trnsmodeControl?.patchValue('CS', { emitEvent: false });
+        this.trnsmodeSignal.set('CS');
         mobileControl?.setErrors({ pattern: true });
         mobileControl?.markAsTouched();
         this.showMobileErrors();
@@ -2323,24 +2381,31 @@ ${group.thithi
       const payLoad = { Type: 'DevoteeNameStar', Code: mobile };
       this.service.getMaster(payLoad).subscribe({
         next: (res: any) => {
-          if (Array.isArray(res) && res.length > 0 && res[0].MID) {
-            // console.log('Registered MID:', res[0].MID);
+          if (Array.isArray(res) && res.length > 0 && Number(res[0]?.MID) > 0) {
+            this.isRegisteredDevotee = true;
+            this.lastVerifiedMobile = mobile;
             this.customerdetailsForBillingForm.patchValue({
               Memberid: res[0].MID,
+              PaidStatus: 'N',
             });
-            mobileControl?.setErrors(null);
+            this.removeNotRegisteredError();
           } else {
-            mobileControl?.setErrors({ notRegistered: true });
-            // mobileControl?.setErrors({ required: true });
-            mobileControl?.markAsTouched();
-            this.showMobileErrors();
-            // trnsmodeControl?.setValue('CS');
+            this.isRegisteredDevotee = false;
+            this.lastVerifiedMobile = '';
+            this.customerdetailsForBillingForm.patchValue({ Memberid: '0' });
+            trnsmodeControl?.patchValue('CS', { emitEvent: false });
+            this.trnsmodeSignal.set('CS');
+            this.addNotRegisteredError(true);
           }
         },
         error: () => {
+          this.isRegisteredDevotee = false;
+          this.lastVerifiedMobile = '';
+          this.customerdetailsForBillingForm.patchValue({ Memberid: '0' });
+          trnsmodeControl?.patchValue('CS', { emitEvent: false });
+          this.trnsmodeSignal.set('CS');
           mobileControl?.setErrors({ serverError: true });
           this.showMobileErrors();
-          trnsmodeControl?.setValue('CS');
         },
       });
     }
@@ -2375,24 +2440,43 @@ ${group.thithi
   private subscribeToMobileChanges() {
     this.customerdetailsForBillingForm
       .get('Mobile')
-      ?.valueChanges.subscribe(() => {
+      ?.valueChanges.subscribe((rawMobile) => {
+        const mobile = String(rawMobile ?? '').trim();
         this.removeNotRegisteredError(); // clear error as user types
 
-        // If credit mode, check again after full 10 digits entered
-        const mobile = this.customerdetailsForBillingForm.get('Mobile')?.value;
-        if (
-          mobile?.length === 10 &&
-          this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR'
-        ) {
-          this.checkMobileCreditEligibility();
+        if (mobile !== this.lastVerifiedMobile) {
+          this.isRegisteredDevotee = false;
+          this.customerdetailsForBillingForm.patchValue(
+            { Memberid: '0' },
+            { emitEvent: false },
+          );
+          if (this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR') {
+            this.customerdetailsForBillingForm.patchValue(
+              { Trnsmode: 'CS', PaidStatus: 'Y' },
+              { emitEvent: false },
+            );
+            this.trnsmodeSignal.set('CS');
+          }
+        }
+
+        if (/^[0-9]{10}$/.test(mobile)) {
+          const isCreditMode =
+            this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR';
+          this.checkMobileCreditEligibility(isCreditMode);
         }
       });
   }
-  private checkMobileCreditEligibility() {
+  private checkMobileCreditEligibility(notifyIfInvalid: boolean = false) {
     const mobile = this.customerdetailsForBillingForm.get('Mobile');
-    const mobileValue = mobile?.value;
+    const mobileValue = String(mobile?.value ?? '').trim();
 
-    if (!mobileValue || mobileValue.length !== 10) {
+    if (!/^[0-9]{10}$/.test(mobileValue)) {
+      this.isRegisteredDevotee = false;
+      this.lastVerifiedMobile = '';
+      this.customerdetailsForBillingForm.patchValue(
+        { Memberid: '0' },
+        { emitEvent: false },
+      );
       return; // don't validate until full number entered
     }
 
@@ -2400,23 +2484,58 @@ ${group.thithi
 
     this.service.getMaster(payload).subscribe({
       next: (res: any) => {
-        if (Array.isArray(res) && res.length > 0 && res[0].MID) {
-          // Registered
+        // Ignore stale response if user changed the mobile number while request was in flight
+        const currentMobile = String(
+          this.customerdetailsForBillingForm.get('Mobile')?.value ?? '',
+        ).trim();
+        if (currentMobile !== mobileValue) {
+          return;
+        }
+
+        if (Array.isArray(res) && res.length > 0 && Number(res[0]?.MID) > 0) {
+          this.isRegisteredDevotee = true;
+          this.lastVerifiedMobile = mobileValue;
           this.customerdetailsForBillingForm.patchValue({
             Memberid: res[0].MID,
           });
           this.removeNotRegisteredError();
         } else {
-          this.addNotRegisteredError();
+          this.isRegisteredDevotee = false;
+          this.lastVerifiedMobile = '';
+          this.customerdetailsForBillingForm.patchValue({ Memberid: '0' });
+          if (
+            notifyIfInvalid ||
+            this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR'
+          ) {
+            this.customerdetailsForBillingForm.patchValue(
+              { Trnsmode: 'CS', PaidStatus: 'Y' },
+              { emitEvent: false },
+            );
+            this.trnsmodeSignal.set('CS');
+            this.addNotRegisteredError(true);
+          }
         }
       },
       error: () => {
-        this.addNotRegisteredError();
+        this.isRegisteredDevotee = false;
+        this.lastVerifiedMobile = '';
+        this.customerdetailsForBillingForm.patchValue({ Memberid: '0' });
+        if (
+          notifyIfInvalid ||
+          this.customerdetailsForBillingForm.get('Trnsmode')?.value === 'CR'
+        ) {
+          this.customerdetailsForBillingForm.patchValue(
+            { Trnsmode: 'CS', PaidStatus: 'Y' },
+            { emitEvent: false },
+          );
+          this.trnsmodeSignal.set('CS');
+          this.addNotRegisteredError(true);
+        }
       },
     });
   }
 
-  private addNotRegisteredError() {
+  private addNotRegisteredError(showToast: boolean = true) {
     const mobile = this.customerdetailsForBillingForm.get('Mobile');
     const errors = mobile?.errors || {};
 
@@ -2424,7 +2543,11 @@ ${group.thithi
     mobile?.setErrors(errors);
     mobile?.markAsTouched();
 
-    this.notification.showError('Only registered Devotee can pay by Credit');
+    if (showToast) {
+      this.notification.showError(
+        'Only registered Devotee/Member in Devotee Ledger can select Credit/Due payment mode.',
+      );
+    }
   }
 
   private removeNotRegisteredError() {
