@@ -3,6 +3,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { paginateSlice } from '../service/report-pagination.util';
 import { ReportService } from '../service/report.service';
+import { MasterService } from '../../../services/master/master.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
@@ -171,7 +172,30 @@ export class ReportCreditComponent {
         count++;
       }
     }
-    return count > 0 ? count : 1;
+    return count;
+  }
+
+  hasAnyNumericColumnVisible(tableKey: string): boolean {
+    return (
+      this.isColumnVisible(tableKey, 'due') ||
+      this.isColumnVisible(tableKey, 'paid') ||
+      this.isColumnVisible(tableKey, 'balance')
+    );
+  }
+
+  getMemberDue(member: any): number {
+    const val = Number(member?.Due ?? member?.due ?? member?.TotalDue ?? 0);
+    return Number.isFinite(val) ? val : 0;
+  }
+
+  getMemberPaid(member: any): number {
+    const val = Number(member?.Paid ?? member?.paid ?? member?.PaidAmount ?? 0);
+    return Number.isFinite(val) ? val : 0;
+  }
+
+  getMemberBalance(member: any): number {
+    const balance = this.getMemberDue(member) - this.getMemberPaid(member);
+    return balance < 0 ? 0 : balance;
   }
 
   // Pagination Helpers
@@ -255,6 +279,7 @@ export class ReportCreditComponent {
     private ts: TranslateService,
     private reportPrintservice: PrintreportService,
     private service: ReportService,
+    private masterService: MasterService,
     private router: Router
   ) {
     this.lang = localStorage.getItem('Language');
@@ -277,6 +302,144 @@ export class ReportCreditComponent {
     });
   }
 
+  private normalizeDateKey(val: unknown): string {
+    const s = String(val ?? '').trim();
+    const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    const ymd = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+    if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+    return s.toLowerCase();
+  }
+
+  private normalizeMobileKey(val: unknown): string {
+    const raw = String(val ?? '').trim();
+    if (!raw || raw === '0') return '';
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 10) {
+      return digits.slice(-10);
+    }
+    if (digits.length >= 7) {
+      return digits;
+    }
+    return '';
+  }
+
+  private deduplicateCollectRows(rows: any[]): any[] {
+    const seen = new Set<string>();
+    const result: any[] = [];
+    for (const item of rows) {
+      const status = String(item?.TrnStatus ?? '').trim().toUpperCase();
+      if (status === 'C') continue;
+      const mobileKey = this.normalizeMobileKey(item?.MobileNo ?? item?.Mobile ?? item?.mobileNo ?? item?.mobile);
+      const nameKey = String(item?.Name ?? '').trim().toLowerCase();
+      const key = [
+        String(item?.BillNo ?? '').trim().toLowerCase(),
+        this.normalizeDateKey(item?.BillDate),
+        Number(item?.Amount ?? item?.Rate ?? 0).toFixed(2),
+        mobileKey || nameKey,
+      ].join('|');
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(item);
+      }
+    }
+    return result;
+  }
+
+  private buildCreditSummaryFromTransactions(
+    pendingRows: any[],
+    collectRows: any[],
+    devoteeNameByMobile: Map<string, string>
+  ): any[] {
+    interface CreditGroup {
+      mobileKey: string;
+      mobileDisplay: string;
+      collectName: string;
+      pendingName: string;
+      due: number;
+      paid: number;
+    }
+
+    const groups = new Map<string, CreditGroup>();
+
+    const getOrCreateGroup = (row: any): CreditGroup | null => {
+      const rawMobile = String(row?.MobileNo ?? row?.Mobile ?? row?.mobileNo ?? row?.mobile ?? '').trim();
+      const mobileKey = this.normalizeMobileKey(rawMobile);
+      const primaryName = String(row?.Name ?? '').trim();
+      const key = mobileKey
+        ? `m:${mobileKey}`
+        : primaryName
+          ? `n:${primaryName.toLowerCase()}`
+          : '';
+      if (!key) return null;
+
+      let group = groups.get(key);
+      if (!group) {
+        group = {
+          mobileKey,
+          mobileDisplay: rawMobile && rawMobile !== '0' ? rawMobile : '',
+          collectName: '',
+          pendingName: '',
+          due: 0,
+          paid: 0,
+        };
+        groups.set(key, group);
+      } else if (!group.mobileDisplay && rawMobile && rawMobile !== '0') {
+        group.mobileDisplay = rawMobile;
+      }
+      return group;
+    };
+
+    for (const bill of pendingRows) {
+      const status = String(bill?.TrnStatus ?? '').trim().toUpperCase();
+      if (status === 'C') continue;
+      const group = getOrCreateGroup(bill);
+      if (!group) continue;
+      if (!group.pendingName) {
+        const cleanName = String(bill?.Name ?? '').trim();
+        if (cleanName) group.pendingName = cleanName;
+      }
+      const amount = Number(bill?.Amount ?? (Number(bill?.Rate ?? 0) * Number(bill?.Qty ?? 1)));
+      if (Number.isFinite(amount)) {
+        group.due += amount;
+      }
+    }
+
+    for (const payment of collectRows) {
+      const group = getOrCreateGroup(payment);
+      if (!group) continue;
+      if (!group.collectName) {
+        const cleanName = String(payment?.Name ?? '').trim();
+        if (cleanName) group.collectName = cleanName;
+      }
+      const amount = Number(payment?.Amount ?? payment?.Rate ?? 0);
+      if (Number.isFinite(amount)) {
+        group.paid += amount;
+      }
+    }
+
+    return Array.from(groups.values())
+      .filter((g) => g.due > 0 || g.paid > 0)
+      .map((g) => {
+        const masterName = g.mobileKey ? (devoteeNameByMobile.get(g.mobileKey) || '') : '';
+        const devoteeName = masterName || g.collectName || g.pendingName || '';
+        return {
+          Name: devoteeName,
+          Name2: '',
+          Name3: '',
+          MobileNo: g.mobileDisplay,
+          Due: g.due,
+          Paid: g.paid,
+        };
+      })
+      .sort((a, b) =>
+        `${a.Name} ${a.MobileNo}`.localeCompare(`${b.Name} ${b.MobileNo}`, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        })
+      );
+  }
+
   fetchReportData(type: string, fromDate: string, toDate: string): void {
     this.loading = true;
     const duePayload = {
@@ -289,12 +452,27 @@ export class ReportCreditComponent {
       FromDate: fromDate,
       ToDate: toDate,
     };
+    const creditCollectPayload = {
+      Type: 'CreditCollect',
+      FromDate: fromDate,
+      ToDate: toDate,
+    };
+    const devoteeCollectPayload = {
+      Type: 'DevotteCreditCollect',
+      FromDate: fromDate,
+      ToDate: toDate,
+    };
 
     forkJoin({
       dueData: this.service.getReport(duePayload).pipe(catchError(() => of([]))),
       pendingData: this.service.getReport(pendingPayload).pipe(catchError(() => of([]))),
+      creditCollectData: this.service.getReport(creditCollectPayload).pipe(catchError(() => of([]))),
+      devoteeCollectData: this.service.getReport(devoteeCollectPayload).pipe(catchError(() => of([]))),
+      devoteeMasterData: this.masterService
+        .getMaster({ Type: 'DevoteeMaster', Code: '' })
+        .pipe(catchError(() => of([]))),
     }).subscribe({
-      next: ({ dueData, pendingData }) => {
+      next: ({ dueData, pendingData, creditCollectData, devoteeCollectData, devoteeMasterData }) => {
         const pendingRows = Array.isArray(pendingData) ? pendingData : [];
         this.pendingCreditBills = [...pendingRows].sort((a: any, b: any) =>
           String(a?.BillNo ?? '').localeCompare(
@@ -304,39 +482,52 @@ export class ReportCreditComponent {
           )
         );
 
-        const dueRows = Array.isArray(dueData)
-          ? dueData.filter(
-              (item: any) => Number(item?.Due ?? 0) > Number(item?.Paid ?? 0)
-            )
+        const devoteeNameByMobile = new Map<string, string>();
+        if (Array.isArray(devoteeMasterData)) {
+          for (const d of devoteeMasterData) {
+            const mobileKey = this.normalizeMobileKey(d?.mobile ?? d?.MobileNo ?? d?.Mobile);
+            const name = String(d?.Name ?? '').trim();
+            if (mobileKey && name && !devoteeNameByMobile.has(mobileKey)) {
+              devoteeNameByMobile.set(mobileKey, name);
+            }
+          }
+        }
+
+        const normalizedDueRows = Array.isArray(dueData)
+          ? dueData
+              .map((item: any) => {
+                const mobileKey = this.normalizeMobileKey(item?.MobileNo ?? item?.Mobile ?? item?.mobile);
+                const masterName = mobileKey ? (devoteeNameByMobile.get(mobileKey) || '') : '';
+                return {
+                  ...item,
+                  Name: masterName || String(item?.Name ?? '').trim(),
+                  Name2: '',
+                  Name3: '',
+                  Due: this.getMemberDue(item),
+                  Paid: this.getMemberPaid(item),
+                };
+              })
+              .filter((item: any) => item.Due > 0 || item.Paid > 0)
           : [];
 
-        if (dueRows.length > 0) {
-          this.data = dueRows.sort((a: any, b: any) =>
+        if (normalizedDueRows.length > 0) {
+          this.data = normalizedDueRows.sort((a: any, b: any) =>
             String(a?.BillNo ?? a?.Name ?? '').localeCompare(
               String(b?.BillNo ?? b?.Name ?? ''),
               undefined,
               { numeric: true, sensitivity: 'base' }
             )
           );
-        } else if (this.pendingCreditBills.length > 0) {
-          // DevoteeDueRpt can return empty on backends that track unpaid CR bills only in CreditPending
-          const groupedByDevotee = new Map<string, any>();
-          for (const bill of this.pendingCreditBills) {
-            const name = String(bill?.Name ?? '').trim();
-            const mobile = String(bill?.MobileNo ?? '').trim();
-            const key = `${mobile}__${name}`;
-            const existing = groupedByDevotee.get(key) || {
-              Name: name,
-              MobileNo: mobile,
-              Due: 0,
-              Paid: 0,
-            };
-            existing.Due += Number(bill?.Amount ?? 0);
-            groupedByDevotee.set(key, existing);
-          }
-          this.data = Array.from(groupedByDevotee.values());
         } else {
-          this.data = [];
+          const collectedRows = this.deduplicateCollectRows([
+            ...(Array.isArray(creditCollectData) ? creditCollectData : []),
+            ...(Array.isArray(devoteeCollectData) ? devoteeCollectData : []),
+          ]);
+          this.data = this.buildCreditSummaryFromTransactions(
+            pendingRows,
+            collectedRows,
+            devoteeNameByMobile
+          );
         }
 
         if (this.paginationState['credit']) {
@@ -384,17 +575,11 @@ export class ReportCreditComponent {
 
   getTotalAmount(): number {
     const items = this.isPrinting ? this.data : this.getPaginatedEntries('credit', this.data);
-    return items.reduce((sum, item) => {
-      const balance = (item.Due || 0) - (item.Paid || 0);
-      return sum + (balance < 0 ? 0 : balance);
-    }, 0);
+    return items.reduce((sum, item) => sum + this.getMemberBalance(item), 0);
   }
 
   getAllTotalAmount(): number {
-    return this.data.reduce((sum, item) => {
-      const balance = (item.Due || 0) - (item.Paid || 0);
-      return sum + (balance < 0 ? 0 : balance);
-    }, 0);
+    return this.data.reduce((sum, item) => sum + this.getMemberBalance(item), 0);
   }
 
   getmemberTotalAmount(): number {
@@ -407,20 +592,20 @@ export class ReportCreditComponent {
 
   getmemberPaidTotalAmount(): number {
     const items = this.isPrinting ? this.data : this.getPaginatedEntries('credit', this.data);
-    return items.reduce((sum, item) => sum + Number(item.Paid || 0), 0);
+    return items.reduce((sum, item) => sum + this.getMemberPaid(item), 0);
   }
 
   getAllMemberPaidTotalAmount(): number {
-    return this.data.reduce((sum, item) => sum + Number(item.Paid || 0), 0);
+    return this.data.reduce((sum, item) => sum + this.getMemberPaid(item), 0);
   }
 
   getmemberDueTotalAmount(): number {
     const items = this.isPrinting ? this.data : this.getPaginatedEntries('credit', this.data);
-    return items.reduce((sum, item) => sum + Number(item.Due || 0), 0);
+    return items.reduce((sum, item) => sum + this.getMemberDue(item), 0);
   }
 
   getAllMemberDueTotalAmount(): number {
-    return this.data.reduce((sum, item) => sum + Number(item.Due || 0), 0);
+    return this.data.reduce((sum, item) => sum + this.getMemberDue(item), 0);
   }
 
   getnonmemberTotalAmount(): number {
@@ -445,11 +630,11 @@ export class ReportCreditComponent {
   }
 
   getTotalRecordsCount(): number {
-    return this.data.length > 0 ? this.data.length : this.pendingCreditBills.length;
+    return this.data.length;
   }
 
   hasAnyData(): boolean {
-    return this.data.length > 0 || this.pendingCreditBills.length > 0;
+    return this.data.length > 0;
   }
 
   exportToExcel(): void {
@@ -481,16 +666,15 @@ export class ReportCreditComponent {
       ]);
 
       this.data.forEach((member: any) => {
-        const balance =
-          (member.Due - member.Paid) < 0
-            ? 0
-            : (member.Due - member.Paid);
+        const due = this.getMemberDue(member);
+        const paid = this.getMemberPaid(member);
+        const balance = this.getMemberBalance(member);
 
         excelData.push([
           [member.Name, member.Name2, member.Name3].filter(Boolean).join(', '),
           member.MobileNo,
-          member.Due,
-          member.Paid,
+          due,
+          paid,
           balance
         ]);
       });

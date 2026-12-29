@@ -166,17 +166,14 @@
             </thead>
             <tbody>
               <tr *ngFor="let member of (isPrinting ? data : getPaginatedEntries('credit', data))">
-                <td *ngIf="isColumnVisible('credit', 'name')">{{ member.Name }}<ng-container
-                    *ngIf="member.Name2">,<br>{{ member.Name2 }}</ng-container><ng-container
-                    *ngIf="member.Name3">,<br>{{ member.Name3 }}</ng-container></td>
+                <td *ngIf="isColumnVisible('credit', 'name')">{{ member.Name }}</td>
                 <td *ngIf="isColumnVisible('credit', 'mobile')">{{ member.MobileNo }}</td>
-                <td *ngIf="isColumnVisible('credit', 'due')" class="number">{{ member.Due }}</td>
-                <td *ngIf="isColumnVisible('credit', 'paid')" class="number">{{ member.Paid }}</td>
-                <td *ngIf="isColumnVisible('credit', 'balance')" class="number">{{ (member.Due - member.Paid) < 0 ? 0 :
-                    (member.Due - member.Paid) }}</td>
+                <td *ngIf="isColumnVisible('credit', 'due')" class="number">{{ getMemberDue(member) | number : "1.2-2" }}</td>
+                <td *ngIf="isColumnVisible('credit', 'paid')" class="number">{{ getMemberPaid(member) | number : "1.2-2" }}</td>
+                <td *ngIf="isColumnVisible('credit', 'balance')" class="number">{{ getMemberBalance(member) | number : "1.2-2" }}</td>
               </tr>
-              <tr>
-                <td [attr.colspan]="getLeadingColspan('credit')" class="Due total">
+              <tr *ngIf="getLeadingColspan('credit') > 0 || hasAnyNumericColumnVisible('credit')">
+                <td *ngIf="getLeadingColspan('credit') > 0" [attr.colspan]="getLeadingColspan('credit')" class="Due total">
                   {{ "Report Name.TOTAL" | translate }}:
                   <span class="row-count-text no-print" *ngIf="data.length > 0">
                     (Showing {{ getRangeStart('credit', data) }}–{{ getRangeEnd('credit', data) }} of {{ data.length }}
@@ -257,7 +254,7 @@
         </div>
 
         <!-- PENDING CREDIT BILLS TABLE -->
-        <div class="memberpending credit-section-block" *ngIf="pendingCreditBills.length > 0">
+        <!-- <div class="memberpending credit-section-block" *ngIf="pendingCreditBills.length > 0">
           <div class="section-header-row">
             <div class="section-title-wrap">
               <h4 class="tabble-heading">
@@ -356,10 +353,10 @@
               </button>
             </div>
           </div>
-        </div>
+        </div> -->
 
         <!-- GRAND TOTAL SECTION -->
-        <div class="grandtotal-section" *ngIf="data.length > 0">
+        <!-- <div class="grandtotal-section" *ngIf="data.length > 0">
           <p class="grandtotal">
             {{ "Report Name.GrandTotal" | translate }} :
             {{ getTotalAmount() | number : "1.2-2" }}
@@ -367,7 +364,7 @@
               (Overall: {{ getAllTotalAmount() | number : "1.2-2" }})
             </span>
           </p>
-        </div>
+        </div> -->
       </div>
 
       <!-- EMPTY STATE MESSAGE WHEN NO REPORT IS AVAILABLE -->

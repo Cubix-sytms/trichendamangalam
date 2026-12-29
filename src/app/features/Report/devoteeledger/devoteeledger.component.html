@@ -238,7 +238,7 @@
                     <td *ngIf="isColumnVisible(midGroup.key, 'rate')" class="number">{{ row.Rate === 0 ? '--' : (row.Rate | number:'1.2-2') }}</td>
                     <td *ngIf="isColumnVisible(midGroup.key, 'amount')" class="number">{{ row.Amount === 0 ? '--' : (row.Amount | number:'1.2-2') }}</td>
                     <td *ngIf="isColumnVisible(midGroup.key, 'total')" class="number">
-                      <span *ngIf="row.isBillStart">{{ row.Vazhipad ? "-" : "+" }}{{ getTotalForBill(row.BillNo) | number : "1.2-2" }}({{ row.Vazhipad ? "Dr" : "Cr" }})</span>
+                      <span *ngIf="row.isBillStart">{{ row.Vazhipad ? "-" : "+" }}{{ getTotalForBill(row.BillNo, midGroup.key) | number : "1.2-2" }}({{ row.Vazhipad ? "Dr" : "Cr" }})</span>
                     </td>
                     <td *ngIf="isColumnVisible(midGroup.key, 'balance')" class="number">
                       <span *ngIf="row.isBillStart">{{ getwholeNumber(row.runningBalance) | number : "1.2-2" }}</span>
@@ -249,7 +249,7 @@
                   <tr class="balance-row">
                     <td [attr.colspan]="getOpeningColspan(midGroup.key)"><b>Closing Balance</b></td>
                     <td *ngIf="isColumnVisible(midGroup.key, 'total')" class="number">
-                      {{ getStatementRows(midGroup.key)[getStatementRows(midGroup.key).length - 1]?.runningBalance > 0 ? "Amount at Temple" : "Due Amount" }}
+                      {{ getStatementRows(midGroup.key)[getStatementRows(midGroup.key).length - 1]?.runningBalance < 0 ? "Due Amount" : "Amount at Temple" }}
                     </td>
                     <td *ngIf="isColumnVisible(midGroup.key, 'balance')" class="number">
                       {{ getwholeNumber(getStatementRows(midGroup.key)[getStatementRows(midGroup.key).length - 1]?.runningBalance) | number : "1.2-2" }}

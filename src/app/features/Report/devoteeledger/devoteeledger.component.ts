@@ -1,6 +1,8 @@
 import { SpinnerComponent } from './../../../shared/component/spinner/spinner.component';
 import { paginateSlice } from '../service/report-pagination.util';
 import { Component, HostListener } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ReportService } from '../service/report.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -436,10 +438,14 @@ export class DevoteeledgerComponent {
   getTotalAmount(): number {
     return this.data.reduce((sum, item) => sum + item.Amount, 0);
   }
-  getTotalForBill(billNo: string): number {
+  getTotalForBill(billNo: string, mid?: string): number {
     return this.data
-      .filter((item) => item.BillNo === billNo)
-      .reduce((sum, item) => sum + item.Amount, 0);
+      .filter(
+        (item) =>
+          item.BillNo === billNo &&
+          (!mid || item.MID?.toString() === mid.toString())
+      )
+      .reduce((sum, item) => sum + (Number(item.Amount) || 0), 0);
   }
   getName(mid: string): string {
     const entry = this.data.find((item) => item.MID.toString() === mid);
@@ -466,23 +472,23 @@ export class DevoteeledgerComponent {
       VazhId: mid.toString(),
     };
 
-    let credit = 0;
-    let debit = 0;
-
-    this.master.getVazhipadWiseReport(creditPayload).subscribe((c) => {
-      credit = c[0]?.Credit || 0;
-
-      this.master.getVazhipadWiseReport(debitPayload).subscribe((d) => {
-        debit = d[0]?.Debit || 0;
-
-        this.previousBalances[mid] =  credit - debit;
-        // console.log(this.previousBalances[mid], 'balance');
-      });
+    forkJoin({
+      creditRes: this.master
+        .getVazhipadWiseReport(creditPayload)
+        .pipe(catchError(() => of([]))),
+      debitRes: this.master
+        .getVazhipadWiseReport(debitPayload)
+        .pipe(catchError(() => of([]))),
+    }).subscribe(({ creditRes, debitRes }) => {
+      const credit = Number(Array.isArray(creditRes) ? creditRes[0]?.Credit : 0) || 0;
+      const debit = Number(Array.isArray(debitRes) ? debitRes[0]?.Debit : 0) || 0;
+      this.previousBalances[mid] = credit - debit;
     });
   }
 
-  getwholeNumber(value:number){
-return Math.abs(value)
+  getwholeNumber(value: number) {
+    const num = Number(value);
+    return Number.isFinite(num) ? Math.abs(num) : 0;
   }
   getStatementRows(mid: string): any[] {
     let balance = this.previousBalances[mid] || 0;
@@ -491,7 +497,7 @@ return Math.abs(value)
       const isBillStart = index === 0 || item.BillNo !== arr[index - 1].BillNo;
 
       if (isBillStart) {
-        const billTotal = this.getTotalForBill(item.BillNo);
+        const billTotal = this.getTotalForBill(item.BillNo, mid);
 
         if (item.Vazhipad) {
           balance -= billTotal;
@@ -587,7 +593,7 @@ exportToExcel(): void {
         row.Rate === 0 ? '--' : row.Rate,
         row.Amount === 0 ? '--' : row.Amount,
         row.isBillStart
-          ? `${row.Vazhipad ? '-' : '+'}${this.getTotalForBill(row.BillNo)} (${row.Vazhipad ? 'Dr' : 'Cr'})`
+          ? `${row.Vazhipad ? '-' : '+'}${this.getTotalForBill(row.BillNo, mid)} (${row.Vazhipad ? 'Dr' : 'Cr'})`
           : '',
         row.isBillStart ? Math.abs(row.runningBalance) : ''
       ]);
@@ -604,7 +610,7 @@ exportToExcel(): void {
       '',
       '',
       '',
-      closing > 0 ? 'Amount at Temple' : 'Due Amount',
+      closing < 0 ? 'Due Amount' : 'Amount at Temple',
       Math.abs(closing)
     ]);
 
