@@ -719,7 +719,7 @@ exportToExcel(): void {
         item.InstNo,
         `${item.CounterId} (${item.UName})`,
         item.Vazhipad,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Qty,
         item.Rate,
         item.Amount
@@ -761,7 +761,7 @@ exportToExcel(): void {
         item.BillDate,
         item.Remarks,
         `${item.CounterId} (${item.UName})`,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Amount
       ]);
     });
@@ -802,7 +802,7 @@ exportToExcel(): void {
         this.lang == 'en'
           ? item.NM_Name
           : item.NM_RName,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Amount
       ]);
     });

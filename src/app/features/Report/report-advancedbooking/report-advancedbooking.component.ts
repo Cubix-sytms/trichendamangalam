@@ -213,7 +213,7 @@ export class ReportAdvancedbookingComponent {
   
     this.filteredData = this.data.filter(item =>
       (item.BillDate + ' ' + item.BillNo + ' ' + item.VazhiDate + ' ' +item.Type+''+
-       item.Vazhipad + ' ' + item.Name + ' ' + item.Star + ' ' + this.getDisplayStar(item.Star) + ' ' + item.Qty +' '+ item.MobileNo+''+item.Address1+''
+       item.Vazhipad + ' ' + [item.Name, item.Name2, item.Name3].filter(Boolean).join(' ') + ' ' + [item.Star, item.Star2, item.Star3].filter(Boolean).join(' ') + ' ' + [item.Star, item.Star2, item.Star3].map((s) => this.getDisplayStar(s)).filter(Boolean).join(' ') + ' ' + item.Qty +' '+ item.MobileNo+''+item.Address1+''
         + item.Rate +item.Address2+'').toLowerCase().includes(this.searchText)
     );
     this.currentPage = 1;
@@ -753,7 +753,7 @@ exportToExcel(): void {
         : (item.Type || '');
 
     const fullName =
-      `${item.Name || ''} ${
+      `${[item.Name, item.Name2, item.Name3].filter(Boolean).join(', ')} ${
         item.Address1 ? ' - ' + item.Address1 : ''
       } ${
         item.Address2 ? ' - ' + item.Address2 : ''
@@ -774,7 +774,7 @@ exportToExcel(): void {
         ? `${item.Vazhipad || ''} (${this.getTimeForBill(item.VTime)})`
         : (item.Vazhipad || ''),
       fullName.trim(),
-      this.getDisplayStar(item.Star),
+      [item.Star, item.Star2, item.Star3].map((s) => this.getDisplayStar(s)).filter(Boolean).join(', '),
       qty,
       rate,
       qty * rate

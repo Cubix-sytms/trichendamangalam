@@ -288,7 +288,7 @@ export class ReportEndowmentComponent {
 
     this.filteredData = this.data.filter(item =>
       (item.BillDate + ' ' + item.BillNo + ' ' + item.VazhiDate + ' ' +
-       item.Vazhipad + ' ' + item.Name + ' ' + item.Star + ' ' + item.Qty + ' ' + item.MobileNo + '' + item.Address1 + ''
+       item.Vazhipad + ' ' + [item.Name, item.Name2, item.Name3].filter(Boolean).join(' ') + ' ' + [item.Star, item.Star2, item.Star3].filter(Boolean).join(' ') + ' ' + item.Qty + ' ' + item.MobileNo + '' + item.Address1 + ''
         + item.Rate + item.Address2 + '').toLowerCase().includes(this.searchText)
     );
     if (this.paginationState['endowment']) {
@@ -439,8 +439,8 @@ export class ReportEndowmentComponent {
         item.BillNo,
         item.VazhiDate,
         item.Vazhipad ? item.Vazhipad : '',
-        item.Name,
-        item.Star,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
+        [item.Star, item.Star2, item.Star3].filter(Boolean).join(', '),
         item.Qty,
         item.Rate
       ]);

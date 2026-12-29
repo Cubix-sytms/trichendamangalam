@@ -40,12 +40,12 @@
   
       <ng-container matColumnDef="Name">
         <th mat-header-cell *matHeaderCellDef> Name </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Name }} </td>
+        <td mat-cell *matCellDef="let element"> {{ element.Name }}<ng-container *ngIf="element.Name2">,<br>{{ element.Name2 }}</ng-container><ng-container *ngIf="element.Name3">,<br>{{ element.Name3 }}</ng-container> </td>
       </ng-container>
   
       <ng-container matColumnDef="Star">
         <th mat-header-cell *matHeaderCellDef> Star </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Star }} </td>
+        <td mat-cell *matCellDef="let element"> {{ element.Star }}<ng-container *ngIf="element.Star2">,<br>{{ element.Star2 }}</ng-container><ng-container *ngIf="element.Star3">,<br>{{ element.Star3 }}</ng-container> </td>
       </ng-container>
   
       <ng-container matColumnDef="Qty">

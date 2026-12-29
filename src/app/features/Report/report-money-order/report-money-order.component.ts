@@ -632,7 +632,7 @@ export class ReportMoneyOrderComponent {
       item.BillDate,
       `${item.CounterId} (${item.UName})`,
       item.Vazhipad,
-      item.Name,
+      [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
       item.Qty,
       item.Rate,
       item.Amount

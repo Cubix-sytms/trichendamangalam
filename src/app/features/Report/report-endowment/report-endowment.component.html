@@ -218,8 +218,8 @@
                 <td *ngIf="isColumnVisible('endowment', 'billNo')">{{ item.BillNo }}</td>
                 <td *ngIf="isColumnVisible('endowment', 'vazhiDate')">{{ item.VazhiDate }}</td>
                 <td *ngIf="isColumnVisible('endowment', 'vazhipad')">{{ item.Vazhipad ? item.Vazhipad : "" }}</td>
-                <td *ngIf="isColumnVisible('endowment', 'name')">{{ item.Name }}</td>
-                <td *ngIf="isColumnVisible('endowment', 'star')">{{ item.Star }}</td>
+                <td *ngIf="isColumnVisible('endowment', 'name')">{{ item.Name }}<ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container><ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container></td>
+                <td *ngIf="isColumnVisible('endowment', 'star')">{{ item.Star }}<ng-container *ngIf="item.Star2">,<br>{{ item.Star2 }}</ng-container><ng-container *ngIf="item.Star3">,<br>{{ item.Star3 }}</ng-container></td>
                 <td *ngIf="isColumnVisible('endowment', 'qty')" class="qty">{{ item.Qty }}</td>
                 <td *ngIf="isColumnVisible('endowment', 'rate')" class="number">
                   {{ item.Rate | number : "1.2-2" }}

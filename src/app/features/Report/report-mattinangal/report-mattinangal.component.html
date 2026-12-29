@@ -143,13 +143,15 @@
               </td>
               <td *ngIf="columns['remarks']" class="fwnames">{{ item.Remarks }}</td>
               <td *ngIf="columns['name']" class="fwname">{{ item.Name }}
+                <ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container>
+                <ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container>
                 <p *ngIf="item.Address1"><i>{{ item.Address1 }}</i></p>
                 <p *ngIf="item.Address2"><i>{{ item.Address2 }}</i></p>
                 <p *ngIf="item.MobileNo"><i class="fa-solid fa-phone">&nbsp;</i>{{ item.MobileNo }}</p>
                 <p *ngIf="item.PinCode">{{ item.PinCode }}</p>
                 <p *ngIf="item.EmailId"><i>{{ item.EmailId }}</i></p>
               </td>
-              <td *ngIf="columns['star']">{{ item.Star || "N/A" }}</td>
+              <td *ngIf="columns['star']">{{ item.Star || "N/A" }}<ng-container *ngIf="item.Star2">,<br>{{ item.Star2 }}</ng-container><ng-container *ngIf="item.Star3">,<br>{{ item.Star3 }}</ng-container></td>
               <td *ngIf="columns['qty']">{{ item.Qty }}</td>
               <td *ngIf="columns['rate']" class="number">{{ item.Rate | number:"1.2-2" }}</td>
               <td *ngIf="columns['amount']" class="number">{{ item.Amount | number : "1.2-2" }}</td>

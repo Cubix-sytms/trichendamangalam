@@ -149,7 +149,7 @@
                   <td *ngIf="columns['billDate']">{{ item.BillDate }}</td>
                   <td *ngIf="columns['item'] && lang=='en'">{{ item.NM_Name }}</td>
                   <td *ngIf="columns['item'] && lang!='en'">{{ item.NM_RName }}</td>
-                  <td *ngIf="columns['star']">{{ item.Star || '-' }}</td>
+                  <td *ngIf="columns['star']">{{ item.Star || '-' }}<ng-container *ngIf="item.Star2">,<br>{{ item.Star2 }}</ng-container><ng-container *ngIf="item.Star3">,<br>{{ item.Star3 }}</ng-container></td>
                   <td *ngIf="columns['trnMode']">{{ getTransactionType(item.TrnMode) }}</td>
                   <td *ngIf="columns['amount']" class="number">
                     {{ item.Amount | number : "1.2-2" }}

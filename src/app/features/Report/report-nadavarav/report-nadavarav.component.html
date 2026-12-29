@@ -213,10 +213,12 @@
                 </td>
                 <td *ngIf="isColumnVisible(category.key, 'name')" class="fwname">
                   {{ item.Name }}
+                  <ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container>
+                  <ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container>
                   <br *ngIf="item.Address">{{ item.Address }}
                   <!-- <br *ngIf="item.Address1">{{item.Address1}} -->
                 </td>
-                <td *ngIf="isColumnVisible(category.key, 'star')">{{ item.Star || "N/A" }}</td>
+                <td *ngIf="isColumnVisible(category.key, 'star')">{{ item.Star || "N/A" }}<ng-container *ngIf="item.Star2">,<br>{{ item.Star2 }}</ng-container><ng-container *ngIf="item.Star3">,<br>{{ item.Star3 }}</ng-container></td>
                 <td *ngIf="isColumnVisible(category.key, 'qty')">{{ item.Qty }}</td>
                 <td *ngIf="isColumnVisible(category.key, 'amount')" class="number">
                   {{ item.Receipt_Amt | number : "1.2-2" }}

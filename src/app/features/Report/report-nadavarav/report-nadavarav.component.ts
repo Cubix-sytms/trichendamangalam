@@ -881,8 +881,8 @@ exportToExcel(): void {
         item.BillDate,
         `${item.CounterId} (${item.UName})`,
         this.lang === 'en' ? item.NM_Name : item.NM_RName,
-        item.Name,
-        item.Star || 'N/A',
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
+        [item.Star, item.Star2, item.Star3].filter(Boolean).join(', ') || 'N/A',
         item.Qty,
         item.Receipt_Amt
       ]);

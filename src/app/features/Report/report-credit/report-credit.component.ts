@@ -487,7 +487,7 @@ export class ReportCreditComponent {
             : (member.Due - member.Paid);
 
         excelData.push([
-          member.Name,
+          [member.Name, member.Name2, member.Name3].filter(Boolean).join(', '),
           member.MobileNo,
           member.Due,
           member.Paid,
@@ -524,7 +524,7 @@ export class ReportCreditComponent {
           bill.BillNo,
           bill.VazhiDate,
           bill.Vazhipad,
-          bill.Name,
+          [bill.Name, bill.Name2, bill.Name3].filter(Boolean).join(', '),
           bill.MobileNo,
           Number(bill.Amount || 0),
         ]);

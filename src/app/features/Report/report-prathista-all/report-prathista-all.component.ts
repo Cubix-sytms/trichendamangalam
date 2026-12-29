@@ -527,8 +527,8 @@ export class ReportPrathistaAllComponent {
             row.BillNo,
             row.BillDate,
             row.VazhiDate,
-            row.Name,
-            row.Star,
+            [row.Name, row.Name2, row.Name3].filter(Boolean).join(', '),
+            [row.Star, row.Star2, row.Star3].filter(Boolean).join(', '),
             row.Qty,
             Number(row.Rate || 0),
             Number(row.Amount || 0)

@@ -207,8 +207,8 @@
                 <tbody>
                   <tr *ngFor="let item of (isPrinting ? category.value : getPaginatedEntries(getTableKey(mode.key, category.key), category.value))">
                     <td *ngIf="isColumnVisible(getTableKey(mode.key, category.key), 'billNo')">{{ item.BillNo || item.value?.BillNo }}</td>
-                    <td *ngIf="isColumnVisible(getTableKey(mode.key, category.key), 'name')">{{ item.Name || item.value?.Name }}</td>
-                    <td *ngIf="isColumnVisible(getTableKey(mode.key, category.key), 'star')">{{ item.Star || item.value?.Star }}</td>
+                    <td *ngIf="isColumnVisible(getTableKey(mode.key, category.key), 'name')">{{ item.Name || item.value?.Name }}<ng-container *ngIf="item.Name2 || item.value?.Name2">,<br>{{ item.Name2 || item.value?.Name2 }}</ng-container><ng-container *ngIf="item.Name3 || item.value?.Name3">,<br>{{ item.Name3 || item.value?.Name3 }}</ng-container></td>
+                    <td *ngIf="isColumnVisible(getTableKey(mode.key, category.key), 'star')">{{ item.Star || item.value?.Star }}<ng-container *ngIf="item.Star2 || item.value?.Star2">,<br>{{ item.Star2 || item.value?.Star2 }}</ng-container><ng-container *ngIf="item.Star3 || item.value?.Star3">,<br>{{ item.Star3 || item.value?.Star3 }}</ng-container></td>
                   </tr>
                 </tbody>
               </table>

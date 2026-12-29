@@ -375,7 +375,7 @@ exportToExcel(): void {
       item.BillNo,
       item.BillDate,
       item.Vazhipad,
-      item.Name,
+      [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
       item.MobileNo,
       item.Amount
     ]);

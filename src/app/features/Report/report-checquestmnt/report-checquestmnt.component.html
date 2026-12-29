@@ -212,7 +212,7 @@
                 <td *ngIf="isColumnVisible('vazhipad', 'cheqNo')">{{ item.InstNo }}</td>
                 <td *ngIf="isColumnVisible('vazhipad', 'counter')">{{item.CounterId}}({{item.UName}})</td> 
                 <td *ngIf="isColumnVisible('vazhipad', 'vazhipad')">{{ item.Vazhipad }}</td>
-                <td *ngIf="isColumnVisible('vazhipad', 'name')">{{ item.Name }}</td>
+                <td *ngIf="isColumnVisible('vazhipad', 'name')">{{ item.Name }}<ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container><ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container></td>
                 <td *ngIf="isColumnVisible('vazhipad', 'amount')" class="number">
                   {{ item.Amount | number : "1.2-2" }}
                 </td>
@@ -388,7 +388,7 @@
                 <td *ngIf="isColumnVisible('feeCollection', 'cheqNo')">{{ item.InstNo }}</td>
                 <td *ngIf="isColumnVisible('feeCollection', 'counter')">{{item.CounterId}}({{item.UName}})</td> 
                 <td *ngIf="isColumnVisible('feeCollection', 'vazhipad')">{{ lang=='en'? item.NM_Name : item.NM_RName }}({{item.Month}})</td>
-                <td *ngIf="isColumnVisible('feeCollection', 'name')">{{ item.Name }}</td>
+                <td *ngIf="isColumnVisible('feeCollection', 'name')">{{ item.Name }}<ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container><ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container></td>
                 <td *ngIf="isColumnVisible('feeCollection', 'amount')" class="number">
                   {{ item.Amount | number : "1.2-2" }}
                 </td>

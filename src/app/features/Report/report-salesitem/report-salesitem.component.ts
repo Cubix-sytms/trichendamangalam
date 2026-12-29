@@ -473,8 +473,8 @@ export class ReportSalesitemComponent {
         if (this.isColumnVisible(groupName, 'sino')) row.push(idx + 1);
         if (this.isColumnVisible(groupName, 'billNo')) row.push(item.BillNo || '');
         if (this.isColumnVisible(groupName, 'billDate')) row.push(this.formatDateToDDMMYYYY(item.BillDate));
-        if (this.isColumnVisible(groupName, 'name')) row.push(item.Name || '');
-        if (this.isColumnVisible(groupName, 'star')) row.push(item.Star || 'N/A');
+        if (this.isColumnVisible(groupName, 'name')) row.push([item.Name, item.Name2, item.Name3].filter(Boolean).join(', '));
+        if (this.isColumnVisible(groupName, 'star')) row.push([item.Star, item.Star2, item.Star3].filter(Boolean).join(', ') || 'N/A');
         if (this.isColumnVisible(groupName, 'qty')) row.push(item.Qty ?? 0);
         if (this.isColumnVisible(groupName, 'rate')) row.push(item.Rate ?? 0);
         if (this.isColumnVisible(groupName, 'amount')) row.push(item.Amount ?? 0);

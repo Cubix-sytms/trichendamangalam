@@ -202,7 +202,7 @@
             </thead>
             <tbody>
               <tr *ngFor="let member of (isPrinting ? data : getPaginatedEntries('credit', data))">
-                <td *ngIf="isColumnVisible('credit', 'name')">{{ member.Name }}</td>
+                <td *ngIf="isColumnVisible('credit', 'name')">{{ member.Name }}<ng-container *ngIf="member.Name2">,<br>{{ member.Name2 }}</ng-container><ng-container *ngIf="member.Name3">,<br>{{ member.Name3 }}</ng-container></td>
                 <td *ngIf="isColumnVisible('credit', 'mobile')">{{ member.MobileNo }}</td>
                 <td *ngIf="isColumnVisible('credit', 'due')" class="number">{{ member.Due }}</td>
                 <td *ngIf="isColumnVisible('credit', 'paid')" class="number">{{ member.Paid }}</td>
@@ -332,7 +332,7 @@
                 <td>{{ bill.BillNo }}</td>
                 <td>{{ bill.VazhiDate }}</td>
                 <td>{{ bill.Vazhipad }}</td>
-                <td>{{ bill.Name }}</td>
+                <td>{{ bill.Name }}<ng-container *ngIf="bill.Name2">,<br>{{ bill.Name2 }}</ng-container><ng-container *ngIf="bill.Name3">,<br>{{ bill.Name3 }}</ng-container></td>
                 <td>{{ bill.MobileNo }}</td>
                 <td class="number">{{ bill.Amount | number : "1.2-2" }}</td>
               </tr>

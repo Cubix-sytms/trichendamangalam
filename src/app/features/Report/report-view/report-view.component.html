@@ -237,13 +237,13 @@
                         <td *ngIf="isColumnVisible(getTableKey(timeGroup.key, prathistaGroup.key, vazhipadGroup.key), 'billDate')" class="col-billdate cell-billdate">{{ formatDateToDDMMYYYY(entry.BillDate) }}</td>
                         <td *ngIf="isColumnVisible(getTableKey(timeGroup.key, prathistaGroup.key, vazhipadGroup.key), 'vazhiDate')" class="col-vazhidate cell-vazhidate">{{ formatDateToDDMMYYYY(entry.VazhiDate) }}</td>
                         <td *ngIf="isColumnVisible(getTableKey(timeGroup.key, prathistaGroup.key, vazhipadGroup.key), 'name')" class="col-name cell-name">
-                          <span class="primary-name">{{ entry.Name }}</span>
-                          <span *ngIf="entry.Name2" class="secondary-name">{{ entry.Name2 }}</span>
+                          <span class="primary-name">{{ entry.Name }}<ng-container *ngIf="entry.Name2 || entry.Name3">{{ ', ' }}</ng-container></span>
+                          <span *ngIf="entry.Name2" class="secondary-name">{{ entry.Name2 }}<ng-container *ngIf="entry.Name3">{{ ', ' }}</ng-container></span>
                           <span *ngIf="entry.Name3" class="secondary-name">{{ entry.Name3 }}</span>
                         </td>
                         <td *ngIf="isColumnVisible(getTableKey(timeGroup.key, prathistaGroup.key, vazhipadGroup.key), 'star')" class="col-star cell-star">
-                          <span class="primary-star">{{ getDisplayStar(entry.Star) }}</span>
-                          <span *ngIf="entry.Star2" class="secondary-star">{{ getDisplayStar(entry.Star2) }}</span>
+                          <span class="primary-star">{{ getDisplayStar(entry.Star) }}<ng-container *ngIf="entry.Star2 || entry.Star3">{{ ', ' }}</ng-container></span>
+                          <span *ngIf="entry.Star2" class="secondary-star">{{ getDisplayStar(entry.Star2) }}<ng-container *ngIf="entry.Star3">{{ ', ' }}</ng-container></span>
                           <span *ngIf="entry.Star3" class="secondary-star">{{ getDisplayStar(entry.Star3) }}</span>
                         </td>
                         <td *ngIf="isColumnVisible(getTableKey(timeGroup.key, prathistaGroup.key, vazhipadGroup.key), 'gothram')" class="col-gothram cell-gothram">

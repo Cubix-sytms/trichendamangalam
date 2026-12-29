@@ -424,9 +424,9 @@ export class ReportDailystmtComponent {
         '' +
         item.Vazhipad +
         ' ' +
-        item.Name +
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(' ') +
         ' ' +
-        item.Star +
+        [item.Star, item.Star2, item.Star3].filter(Boolean).join(' ') +
         ' ' +
         item.Qty +
         ' ' +
@@ -482,8 +482,8 @@ export class ReportDailystmtComponent {
       item.BillNo,
       item.VazhiDate,
       item.Vazhipad,
-      item.Name,
-      this.getStarbyId(item.Star),
+      [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
+      [item.Star, item.Star2, item.Star3].map((s) => this.getStarbyId(s)).filter(Boolean).join(', '),
       item.Qty,
       item.Rate,
       item.Amount,

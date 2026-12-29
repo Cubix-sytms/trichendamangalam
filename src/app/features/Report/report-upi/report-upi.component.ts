@@ -783,7 +783,7 @@ export class ReportUpiComponent {
         item.InstNo,
         `${item.CounterId} (${item.UName})`,
         item.Vazhipad,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Qty,
         item.Rate,
         item.Amount
@@ -816,7 +816,7 @@ export class ReportUpiComponent {
         item.Remarks,
         `${item.CounterId} (${item.UName})`,
         this.lang === 'en' ? item.NM_Name : item.NM_RName,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Qty,
         item.Rate || '--',
         item.Receipt_Amt
@@ -847,7 +847,7 @@ export class ReportUpiComponent {
         item.BillDate,
         item.Remarks,
         `${item.CounterId} (${item.UName})`,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Amount
       ]);
     });
@@ -877,7 +877,7 @@ export class ReportUpiComponent {
         item.InstNo,
         `${item.CounterId} (${item.UName})`,
         `${this.lang === 'en' ? item.NM_Name : item.NM_RName} (${item.Month})`,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Amount
       ]);
     });

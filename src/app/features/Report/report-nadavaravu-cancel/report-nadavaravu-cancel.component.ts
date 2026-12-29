@@ -529,7 +529,7 @@ getTotalAmount(): number {
         item.BillNo,
         item.BillDate,
         this.lang === 'en' ? item.NM_Name : (item.NM_RName || item.NM_Name),
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Qty,
         item.Receipt_Amt,
         item.Reason

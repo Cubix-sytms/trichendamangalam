@@ -218,8 +218,8 @@
                     </td>
                     <td *ngIf="isColumnVisible(name.key, 'billNo')" class="col-billno cell-billno">{{ item.BillNo }}</td>
                     <td *ngIf="isColumnVisible(name.key, 'billDate')" class="col-billdate cell-billdate">{{ formatDateToDDMMYYYY(item.BillDate) }}</td>
-                    <td *ngIf="isColumnVisible(name.key, 'name')" class="col-name cell-name">{{ item.Name }}</td>
-                    <td *ngIf="isColumnVisible(name.key, 'star')" class="col-star cell-star">{{ item.Star || "N/A" }}</td>
+                    <td *ngIf="isColumnVisible(name.key, 'name')" class="col-name cell-name">{{ item.Name }}<ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container><ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container></td>
+                    <td *ngIf="isColumnVisible(name.key, 'star')" class="col-star cell-star">{{ item.Star || "N/A" }}<ng-container *ngIf="item.Star2">,<br>{{ item.Star2 }}</ng-container><ng-container *ngIf="item.Star3">,<br>{{ item.Star3 }}</ng-container></td>
                     <td *ngIf="isColumnVisible(name.key, 'qty')" class="col-qty cell-qty text-center">{{ item.Qty }}</td>
                     <td *ngIf="isColumnVisible(name.key, 'rate')" class="col-rate cell-rate text-right">{{ item.Rate | number : "1.2-2" }}</td>
                     <td *ngIf="isColumnVisible(name.key, 'amount')" class="col-amount cell-amount text-right">

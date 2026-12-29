@@ -470,7 +470,7 @@ export class ReportChecquestmntComponent implements OnInit {
         item.InstNo,
         `${item.CounterId} (${item.UName})`,
         item.Vazhipad,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Amount
       ]);
     });
@@ -516,7 +516,7 @@ export class ReportChecquestmntComponent implements OnInit {
         item.InstNo,
         `${item.CounterId} (${item.UName})`,
         `${this.lang == 'en' ? item.NM_Name : item.NM_RName} (${item.Month})`,
-        item.Name,
+        [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         item.Amount
       ]);
     });

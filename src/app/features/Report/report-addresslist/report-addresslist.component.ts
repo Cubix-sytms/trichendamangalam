@@ -192,11 +192,11 @@ export class ReportAddresslistComponent {
             // Wrapping Name text
             doc.setFont('NotoSansMalayalam', 'normal');
             const nameWidth = 140; // Set the max width for the name column
-            const nameLines = doc.splitTextToSize(entry.Name, nameWidth);
+            const nameLines = doc.splitTextToSize([entry.Name, entry.Name2, entry.Name3].filter(Boolean).join(', '), nameWidth);
             doc.text(nameLines, 40, y);
   
             doc.setFont("Helvetica", "normal");
-            doc.text(entry.Star, 80, y);
+            doc.text([entry.Star, entry.Star2, entry.Star3].filter(Boolean).join(', '), 80, y);
             doc.text(String(entry.Qty), 120, y);
             doc.text(String(entry.BillNo), 160, y);
   

@@ -82,13 +82,13 @@
                 <td *ngIf="columns['vazhiDate']">{{ entry.VazhiDate }}</td>
                 <td *ngIf="columns['name']">
                   {{ entry.Name }}
-                  <ng-container *ngIf="entry.Name2"><br>{{ entry.Name2 }}</ng-container>
-                  <ng-container *ngIf="entry.Name3"><br>{{ entry.Name3 }}</ng-container>
+                  <ng-container *ngIf="entry.Name2">,<br>{{ entry.Name2 }}</ng-container>
+                  <ng-container *ngIf="entry.Name3">,<br>{{ entry.Name3 }}</ng-container>
                 </td>
                 <td *ngIf="columns['star']">
                   {{ entry.Star }}
-                  <ng-container *ngIf="entry.Star2"><br>{{ entry.Star2 }}</ng-container>
-                  <ng-container *ngIf="entry.Star3"><br>{{ entry.Star3 }}</ng-container>
+                  <ng-container *ngIf="entry.Star2">,<br>{{ entry.Star2 }}</ng-container>
+                  <ng-container *ngIf="entry.Star3">,<br>{{ entry.Star3 }}</ng-container>
                 </td>
                 <td *ngIf="columns['qty']" class="qty">
                   {{ entry.Qty }}

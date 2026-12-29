@@ -146,7 +146,7 @@
                 <td *ngIf="columns['billNo']">{{ item.BillNo }}</td>
                 <td *ngIf="columns['billDate']">{{ item.BillDate }}</td>
                 <td *ngIf="columns['vazhipad']">{{item.Vazhipad}}</td>
-                <td *ngIf="columns['name']">{{item.Name}}</td>
+                <td *ngIf="columns['name']">{{item.Name}}<ng-container *ngIf="item.Name2">,<br>{{item.Name2}}</ng-container><ng-container *ngIf="item.Name3">,<br>{{item.Name3}}</ng-container></td>
                 <td *ngIf="columns['qty']">{{ item.Qty }}</td>
                 <td *ngIf="columns['amount']" class="number">{{ item.Rate | number: '1.2-2' }}</td>
                 <td *ngIf="columns['canceldt']">{{item.Canceldt}}</td>
@@ -257,7 +257,7 @@
                 <td *ngIf="columns['billDate']">{{ item.BillDate }}</td>
                 <td *ngIf="columns['vazhipad']"><span *ngIf="lang=='en'">{{item.NM_Name}}</span><span *ngIf="lang!='en'">{{item.NM_RName}}</span>
                 </td>
-                <td *ngIf="columns['name']">{{item.Name}}</td>
+                <td *ngIf="columns['name']">{{item.Name}}<ng-container *ngIf="item.Name2">,<br>{{item.Name2}}</ng-container><ng-container *ngIf="item.Name3">,<br>{{item.Name3}}</ng-container></td>
                 <td *ngIf="columns['qty']">{{ item.Qty }}</td>
                 <td *ngIf="columns['amount']" style="text-align: right;">{{ item.Receipt_Amt | number: '1.2-2' }}</td>
                 <td *ngIf="columns['canceldt']">{{item.Canceldt}}</td>

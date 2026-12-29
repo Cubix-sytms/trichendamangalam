@@ -58,8 +58,8 @@
     <tr *ngFor="let orderDetails of orderDetails">
       <td>1</td>
       <td>{{ orderDetails.Vazhipad }}</td>
-      <td>{{ orderDetails.Name }}</td>
-      <td>{{ orderDetails.Star }}</td>
+      <td>{{ orderDetails.Name }}<ng-container *ngIf="orderDetails.Name2">,<br>{{ orderDetails.Name2 }}</ng-container><ng-container *ngIf="orderDetails.Name3">,<br>{{ orderDetails.Name3 }}</ng-container></td>
+      <td>{{ orderDetails.Star }}<ng-container *ngIf="orderDetails.Star2">,<br>{{ orderDetails.Star2 }}</ng-container><ng-container *ngIf="orderDetails.Star3">,<br>{{ orderDetails.Star3 }}</ng-container></td>
       <td>{{ orderDetails.Qty }}</td>
       <td>{{ formatDateToDDMMYYYY(orderDetails.EvazDate) }}</td>
       <td>₹{{ orderDetails.Amount }}</td>

@@ -234,8 +234,8 @@
                   <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'billNo')">{{ row.BillNo }}</td>
                   <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'billDate')">{{ row.BillDate }}</td>
                   <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'vazhiDate')">{{ row.VazhiDate }}</td>
-                  <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'name')">{{ row.Name }}</td>
-                  <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'star')">{{ row.Star }}</td>
+                  <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'name')">{{ row.Name }}<ng-container *ngIf="row.Name2">,<br>{{ row.Name2 }}</ng-container><ng-container *ngIf="row.Name3">,<br>{{ row.Name3 }}</ng-container></td>
+                  <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'star')">{{ row.Star }}<ng-container *ngIf="row.Star2">,<br>{{ row.Star2 }}</ng-container><ng-container *ngIf="row.Star3">,<br>{{ row.Star3 }}</ng-container></td>
                   <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'qty')" class="qty">{{ row.Qty }}</td>
                   <td *ngIf="isColumnVisible(getTableKey(p.PMId, v.key), 'rate')" class="number">
                     {{ row.Rate | number:'1.2-2' }}

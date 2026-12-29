@@ -172,7 +172,7 @@
                       <td *ngIf="columns['billNo']">{{ item.BillNo }}</td>
                       <td *ngIf="columns['vazhipad']">{{ item.Vazhipad }}</td>
                       <td *ngIf="columns['prathista']">{{ item.Prathista }}</td>
-                      <td *ngIf="columns['name']">{{ item.Name }}</td>
+                      <td *ngIf="columns['name']">{{ item.Name }}<ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container><ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container></td>
                       <td *ngIf="columns['rate']" class="number">{{ item.Rate | number:'1.2-2' }}</td>
                       <td *ngIf="columns['amount']" class="number">{{ item.Amount | number:'1.2-2' }}</td>
                     </tr>

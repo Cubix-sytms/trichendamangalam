@@ -163,9 +163,13 @@
                   </td>
                   <td *ngIf="columns['name']" [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
                     {{ item.Name }}
+                    <ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container>
+                    <ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container>
                   </td>
                   <td *ngIf="columns['star']" [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
                     {{ getStarbyId(item.Star) }}
+                    <ng-container *ngIf="item.Star2">,<br>{{ getStarbyId(item.Star2) }}</ng-container>
+                    <ng-container *ngIf="item.Star3">,<br>{{ getStarbyId(item.Star3) }}</ng-container>
                   </td>
                   <td *ngIf="columns['qty']" class="qty" [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
                     {{ item.Qty }}

@@ -484,7 +484,7 @@ exportToExcel(): void {
     { key: 'billNo', header: 'Bill No', width: 15, value: (item: any) => item.BillNo },
     { key: 'billDate', header: 'Bill Date', width: 15, value: (item: any) => item.BillDate },
     { key: 'vazhipad', header: 'Vazhipad', width: 25, value: (item: any) => item.Vazhipad },
-    { key: 'name', header: 'Name', width: 25, value: (item: any) => item.Name },
+    { key: 'name', header: 'Name', width: 25, value: (item: any) => [item.Name, item.Name2, item.Name3].filter(Boolean).join(', ') },
     { key: 'mobile', header: 'Mobile No', width: 18, value: (item: any) => item.MobileNo },
     { key: 'amount', header: 'Amount', width: 15, value: (item: any) => item.Amount },
   ];

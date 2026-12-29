@@ -149,7 +149,7 @@
                     <td *ngIf="columns['billNo']" class="billno">{{ member.BillNo }}</td>
                     <td *ngIf="columns['vazhiDate']" class="vazhipaddate">{{ member.VazhiDate }}</td>
                     <td *ngIf="columns['vazhipad']" class="vazhipad">{{ member.Vazhipad }}</td>
-                    <td *ngIf="columns['name']" class="name">{{ member.Name }}</td>
+                    <td *ngIf="columns['name']" class="name">{{ member.Name }}<ng-container *ngIf="member.Name2">,<br>{{ member.Name2 }}</ng-container><ng-container *ngIf="member.Name3">,<br>{{ member.Name3 }}</ng-container></td>
                     <td *ngIf="columns['mobileNo']" class="mobileno">{{ member.MobileNo }}</td>
                     <td *ngIf="columns['amount']" class="number amount">
                       {{ member.Amount | number : "1.2-2" }}

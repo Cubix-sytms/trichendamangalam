@@ -273,7 +273,7 @@ export class DonationReportComponent implements OnInit {
           (item.BillNo || '').toLowerCase().includes(value) ||
           (item.Vazhipad || '').toLowerCase().includes(value) ||
           (item.Prathista || '').toLowerCase().includes(value) ||
-          (item.Name || '').toLowerCase().includes(value) ||
+          [item.Name, item.Name2, item.Name3].filter(Boolean).join(' ').toLowerCase().includes(value) ||
           (this.getTransactionType(item.TrnsMode) || '').toLowerCase().includes(value) ||
           String(item.Rate || '').includes(value) ||
           String(item.Amount || '').includes(value)
@@ -398,7 +398,7 @@ export class DonationReportComponent implements OnInit {
         BILLNO: item.BillNo,
         VAZHIPAD: item.Vazhipad,
         PRATHISTA: item.Prathista,
-        NAME: item.Name,
+        NAME: [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
         RATE: item.Rate,
         AMOUNT: item.Amount
       });

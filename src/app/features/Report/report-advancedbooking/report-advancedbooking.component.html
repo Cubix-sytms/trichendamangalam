@@ -163,11 +163,13 @@
                   </td>
                   <td *ngIf="columns['name']">
                     {{ item.Name }}
+                    <ng-container *ngIf="item.Name2">,<br>{{ item.Name2 }}</ng-container>
+                    <ng-container *ngIf="item.Name3">,<br>{{ item.Name3 }}</ng-container>
                     <br *ngIf="item.Address1" /><i>{{ item.Address1 }}</i>
                     <br *ngIf="item.Address2" /><i>{{ item.Address2 }}</i>
                     <br *ngIf="item.MobileNo" />{{ item.MobileNo }}
                   </td>
-                  <td *ngIf="columns['star']">{{ getDisplayStar(item.Star) }}</td>
+                  <td *ngIf="columns['star']">{{ getDisplayStar(item.Star) }}<ng-container *ngIf="item.Star2">,<br>{{ getDisplayStar(item.Star2) }}</ng-container><ng-container *ngIf="item.Star3">,<br>{{ getDisplayStar(item.Star3) }}</ng-container></td>
                   <td *ngIf="columns['qty']" class="qty">{{ item.Qty }}</td>
                   <td *ngIf="columns['rate']" class="number">
                     {{ item.Rate | number : "1.2-2" }}

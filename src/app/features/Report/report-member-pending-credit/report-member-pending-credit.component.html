@@ -51,8 +51,8 @@
                 <td *ngIf="columns['billNo']">{{member.BillNo}}</td>
                 <td *ngIf="columns['vazhiDate']">{{member.VazhiDate}}</td>
                 <td *ngIf="columns['vazhipad']">{{member.Vazhipad}}</td>
-                <td *ngIf="columns['name']">{{member.Name}}</td>
-                <td *ngIf="columns['star']">{{member.Star}}</td>
+                <td *ngIf="columns['name']">{{member.Name}}<ng-container *ngIf="member.Name2">,<br>{{member.Name2}}</ng-container><ng-container *ngIf="member.Name3">,<br>{{member.Name3}}</ng-container></td>
+                <td *ngIf="columns['star']">{{member.Star}}<ng-container *ngIf="member.Star2">,<br>{{member.Star2}}</ng-container><ng-container *ngIf="member.Star3">,<br>{{member.Star3}}</ng-container></td>
                 <td *ngIf="columns['qty']">{{member.Qty}}</td>
                 <td *ngIf="columns['rate']" style="text-align: right;">{{member.Rate}}</td>
                 <td *ngIf="columns['amount']" style="text-align: right;">{{member.Amount}}</td>

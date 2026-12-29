@@ -402,8 +402,8 @@ export class ReportTimeSlotComponent {
 
           excelRows.push([
             item.BillNo,
-            item.Name,
-            item.Star
+            [item.Name, item.Name2, item.Name3].filter(Boolean).join(', '),
+            [item.Star, item.Star2, item.Star3].filter(Boolean).join(', ')
           ]);
 
         });
