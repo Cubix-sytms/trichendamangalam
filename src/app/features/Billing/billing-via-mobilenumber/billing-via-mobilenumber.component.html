@@ -1,57 +1,142 @@
-<div class="dialog-header">
-    <span>Mobile: {{ mobileNumber }}</span>
+<div class="bvm-dialog">
+  <div class="bvm-accent-bar"></div>
+
+  <!-- Header -->
+  <div class="bvm-header">
+    <div class="bvm-header-left">
+      <div class="bvm-icon-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="8" r="4"></circle>
+          <path d="M3 20a7 7 0 0 1 11.2-5.6"></path>
+          <circle cx="17.5" cy="17.5" r="3"></circle>
+          <line x1="20" y1="20" x2="22" y2="22"></line>
+        </svg>
+      </div>
+      <div class="bvm-title-group">
+        <h2 class="bvm-title">Select Devotee</h2>
+        <p class="bvm-subtitle">
+          <svg class="bvm-phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+          <span>{{ mobileNumber }}</span>
+        </p>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="bvm-close-btn"
+      (click)="onCancel()"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
   </div>
-  
-  <div class="dialog-body" *ngIf="!noDataFound" style="font-family:Manjari;">
-    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8" style="width: 100%;font-family: Manjari;" >
-      <!-- Checkbox Column -->
-      <ng-container matColumnDef="select">
-        <th mat-header-cell *matHeaderCellDef>
-          <mat-checkbox
-            (change)="$event ? masterToggle() : null"
-            [checked]="isAllSelected()"
-            [indeterminate]="isIndeterminate()"
-          ></mat-checkbox>
-        </th>
-        <td mat-cell *matCellDef="let element">
-          <mat-checkbox
-            (click)="$event.stopPropagation()"
-            (change)="$event ? toggleSelection(element) : null"
-            [checked]="isSelected(element)"
-          >
-          </mat-checkbox>
-        </td>
-      </ng-container>
-  
-      <!-- Name Column -->
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef> {{"NAME" | translate }} </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Name }} </td>
-      </ng-container>
-  
-      <!-- Star Columnthis.dataSource -->
-      <ng-container matColumnDef="star">
-        <th mat-header-cell *matHeaderCellDef> {{"STAR" | translate }} </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Star }} </td>
-      </ng-container>
-      <ng-container matColumnDef="">
-        <th mat-header-cell *matHeaderCellDef> {{"STAR" | translate }} </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Star }} </td>
-      </ng-container>
-  
-      <!-- Header Row -->
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <!-- Data Row -->
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-    </table>
-    
+
+  <!-- Meta Bar -->
+  <div class="bvm-meta" *ngIf="!loading && !noDataFound">
+    <span class="bvm-count-text">
+      {{ dataSource.length }} {{ dataSource.length === 1 ? 'record' : 'records' }} found
+    </span>
+    <span class="bvm-selected-pill" *ngIf="selectedRows.size > 0">
+      {{ selectedRows.size }} selected
+    </span>
   </div>
-  <div *ngIf="noDataFound">
-    <p class="no-data-message">No data found for this number</p>
+
+  <!-- Body -->
+  <div class="bvm-body">
+    <div class="bvm-state" *ngIf="loading">
+      <svg class="bvm-state-icon bvm-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+      </svg>
+      <p class="bvm-state-text">Searching devotees...</p>
+    </div>
+
+    <div class="bvm-table-wrap" *ngIf="!loading && !noDataFound">
+      <table mat-table [dataSource]="dataSource" class="bvm-table">
+        <!-- Checkbox Column -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef class="col-select">
+            <mat-checkbox
+              (change)="$event ? masterToggle() : null"
+              [checked]="isAllSelected()"
+              [indeterminate]="isIndeterminate()"
+              aria-label="Select all devotees"
+            ></mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let element" class="col-select">
+            <mat-checkbox
+              (click)="$event.stopPropagation()"
+              (change)="$event ? toggleSelection(element) : null"
+              [checked]="isSelected(element)"
+              [aria-label]="'Select ' + element.Name"
+            ></mat-checkbox>
+          </td>
+        </ng-container>
+
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef class="col-name">
+            {{ "NAME" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element" class="col-name cell-name">
+            {{ element.Name }}
+          </td>
+        </ng-container>
+
+        <!-- Star Column -->
+        <ng-container matColumnDef="star">
+          <th mat-header-cell *matHeaderCellDef class="col-star">
+            {{ "STAR" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let element" class="col-star cell-star">
+            <span class="bvm-star-badge" *ngIf="element.Star; else noStar">{{ element.Star }}</span>
+            <ng-template #noStar><span class="bvm-muted">-</span></ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Header Row -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <!-- Data Row -->
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns;"
+          class="bvm-row"
+          [class.is-selected]="isSelected(row)"
+          (click)="toggleSelection(row)"
+        ></tr>
+      </table>
+    </div>
+
+    <div class="bvm-state bvm-empty" *ngIf="!loading && noDataFound">
+      <div class="bvm-empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="8" r="4"></circle>
+          <path d="M2 20a7 7 0 0 1 14 0"></path>
+          <line x1="17" y1="8" x2="22" y2="13"></line>
+          <line x1="22" y1="8" x2="17" y2="13"></line>
+        </svg>
+      </div>
+      <p class="bvm-empty-title">No devotees found</p>
+      <p class="bvm-empty-sub">No records exist for mobile number {{ mobileNumber }}</p>
+    </div>
   </div>
-  <div class="dialog-footer">
-    <button mat-button color="primary" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
-    <button mat-raised-button color="primary" class="btn btn-info" (click)="onSubmit(false)">Submit</button>
-    <!-- <button mat-raised-button color="primary" class="btn btn-info" (click)="onSubmit(true)">Multi Day</button> -->
+
+  <!-- Footer -->
+  <div class="bvm-footer">
+    <span class="bvm-footer-hint">
+      {{ selectedRows.size > 0 ? (selectedRows.size + (selectedRows.size === 1 ? ' devotee selected' : ' devotees selected')) : 'Select one or more devotees' }}
+    </span>
+    <div class="bvm-footer-actions">
+      <button type="button" class="bvm-btn bvm-btn-cancel" (click)="onCancel()">
+        Cancel
+      </button>
+      <button type="button" class="bvm-btn bvm-btn-submit" (click)="onSubmit(false)">
+        Submit<span *ngIf="selectedRows.size > 0"> ({{ selectedRows.size }})</span>
+      </button>
+    </div>
   </div>
+</div>
   

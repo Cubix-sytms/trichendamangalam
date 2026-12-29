@@ -16,7 +16,7 @@ export interface DataRow {
   selector: 'app-billing-via-mobilenumber',
   standalone: true,
   imports: [
-    MatTableModule, MatCheckboxModule, TranslateModule, 
+    MatTableModule, MatCheckboxModule, TranslateModule,
     CommonModule
    ],
   templateUrl: './billing-via-mobilenumber.component.html',
@@ -26,6 +26,7 @@ export class BillingViaMobilenumberComponent implements OnInit {
   displayedColumns: string[] = ['select', 'name', 'star'];
   dataSource: DataRow[] = [];
   noDataFound = false;
+  loading = false;
   selectedRows = new Set<DataRow>();
   mobileNumber: string;
   lang: string | null;
@@ -62,9 +63,11 @@ export class BillingViaMobilenumberComponent implements OnInit {
       Type: this.devoteeType,
       Code: this.mobileNumber,
     };
+    this.loading = true;
     this.service.getMaster(PayLoad).subscribe({
       next: (data) => {
-        this.dataSource = data;
+        this.loading = false;
+        this.dataSource = Array.isArray(data) ? data : [];
 
 
         if (this.dataSource.length === 0) {
@@ -84,13 +87,14 @@ export class BillingViaMobilenumberComponent implements OnInit {
         // console.log(this.dataSource, 'data mobile');
       },
       error: (err) => {
+        this.loading = false;
         this.noDataFound = true;
       },
     });
   }
 
   isAllSelected() {
-    return this.selectedRows.size === this.dataSource.length;
+    return this.dataSource.length > 0 && this.selectedRows.size === this.dataSource.length;
   }
 
   isIndeterminate() {
