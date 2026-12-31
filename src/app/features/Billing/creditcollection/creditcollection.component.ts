@@ -200,6 +200,11 @@ export class CreditcollectionComponent {
     this.filteredData = [...this.creditCollectionData];
   }
 
+  clearTabState(): void {
+    this.searchForm?.reset({ searchBillDate: '', searchBillNo: '' });
+    this.clearCreditCollectionData();
+  }
+
   instanoValidation() {
     this.CreditForm.get('TrnsMode')?.valueChanges.subscribe((mode) => {
       const instNoControl = this.CreditForm.get('Remarks');

@@ -36,6 +36,7 @@ import { ThulabaramComponent } from '../thulabaram/thulabaram.component';
 })
 export class AreaothersComponent {
   @ViewChild(MatAccordion) accordion: MatAccordion;
+  @ViewChild('creditCollection') creditCollection!: CreditcollectionComponent;
   @ViewChild('feeCollection') feeCollection!: DevoteeFeeCollectionComponent;
 
   lang: string | null;
@@ -55,8 +56,13 @@ export class AreaothersComponent {
     this.router.navigate(['dashboard']);
   }
   onTabChange(event: any) {
-    if (event.tab.textLabel === 'Fee Collection' && this.feeCollection) {
+    if (event.tab.textLabel !== 'Fee Collection' && this.feeCollection) {
+      this.feeCollection.Reset();
       this.feeCollection.resetSearch();
+    }
+    if (event.tab.textLabel !== 'Credit Collection' && this.creditCollection) {
+      this.creditCollection.Reset();
+      this.creditCollection.clearTabState();
     }
   }
 }
