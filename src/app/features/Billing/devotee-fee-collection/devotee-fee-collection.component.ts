@@ -761,8 +761,8 @@ noDataFound: boolean = false;
   }
 
 searchByDevoteeByMobileNumber() {
-  const searchValue = this.DevoteemobileNumber?.trim();
-  if (!searchValue) {
+  const searchValue = (this.DevoteemobileNumber ?? '').toString().trim();
+  if (!/^\d{10}$/.test(searchValue)) {
     this.devoteeFeeeCollectiondetails = [];
     this.noDataFound = true;
     return;
@@ -775,8 +775,16 @@ searchByDevoteeByMobileNumber() {
 
   this.masterService.getMaster(payLoad).subscribe({
     next: (data) => {
-      if (data && data.length > 0) {
-        this.devoteeFeeeCollectiondetails = data;
+      const rows = Array.isArray(data) ? data : [];
+      const filtered = rows.filter((item: any) => {
+        const mobile = String(
+          item?.MobileNo ?? item?.Mobile ?? item?.mobileNo ?? item?.mobile ?? ''
+        )
+          .replace(/\D/g, '');
+        return !mobile || mobile.endsWith(searchValue);
+      });
+      if (filtered.length > 0) {
+        this.devoteeFeeeCollectiondetails = filtered;
         this.noDataFound = false;
       } else {
         this.devoteeFeeeCollectiondetails = [];

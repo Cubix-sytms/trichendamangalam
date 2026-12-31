@@ -122,7 +122,7 @@ export class CreditcollectionComponent {
         distinctUntilChanged(),
         switchMap((val: string) => {
           const searchValue = (val || '').trim();
-          if (!searchValue) {
+          if (!/^\d{10}$/.test(searchValue)) {
             this.clearCreditCollectionData();
             return of(null);
           }
@@ -178,28 +178,21 @@ export class CreditcollectionComponent {
   }
 
   onSearchByBillNumber(): void {
-    const searchValue = this.searchForm.value.searchBillNo?.trim();
+    const searchValue = (this.searchForm.value.searchBillNo ?? '').toString().trim();
 
-    // If nothing is entered, show all data
-    if (!searchValue) {
-      this.filteredData = this.creditCollectionData;
+    if (!/^\d{10}$/.test(searchValue)) {
+      this.filteredData = [];
+      this.hasFilteredData = false;
       return;
     }
 
-    const lowerSearch = searchValue.toLowerCase();
-
     this.filteredData = this.creditCollectionData.filter((item) => {
-      const billNoMatch = item.BillNo?.toString()
-        .toLowerCase()
-        .includes(lowerSearch);
-      const mobileMatch = item.MobileNo?.toString()
-        .toLowerCase()
-        .includes(lowerSearch);
-      const namematch = item.Name?.toString()
-        .toLowerCase()
-        .includes(lowerSearch);
-      return billNoMatch || mobileMatch || namematch;
+      const mobile = String(
+        item.MobileNo ?? item.Mobile ?? item.mobileNo ?? item.mobile ?? ''
+      ).replace(/\D/g, '');
+      return mobile.endsWith(searchValue);
     });
+    this.hasFilteredData = this.filteredData.length > 0;
   }
 
   resetSearch(): void {
@@ -258,7 +251,7 @@ export class CreditcollectionComponent {
     )
       .toString()
       .trim();
-    if (!searchValue) {
+    if (!/^\d{10}$/.test(searchValue)) {
       this.clearCreditCollectionData();
       return;
     }
@@ -360,22 +353,15 @@ export class CreditcollectionComponent {
         return billA - billB;
       });
 
-    const normalizedSearch = searchValue.toLowerCase();
     const matches = this.creditCollectionData.filter((item: any) => {
       const mobile = String(
         item.MobileNo ?? item.Mobile ?? item.mobileNo ?? item.mobile ?? ''
-      )
-        .trim()
-        .toLowerCase();
+      ).replace(/\D/g, '');
       const mid = String(item.MID ?? item.Mid ?? item.mid ?? '').trim();
-      const billNo = String(item.BillNo ?? '').trim().toLowerCase();
-      const name = String(item.Name ?? '').trim().toLowerCase();
 
       return (
-        (mobile && mobile.includes(normalizedSearch)) ||
-        (mid && (mid === searchValue || (matchedMid && mid === matchedMid))) ||
-        (billNo && billNo.includes(normalizedSearch)) ||
-        (name && name.includes(normalizedSearch))
+        (mobile && mobile.endsWith(searchValue)) ||
+        (mid && matchedMid && mid === matchedMid)
       );
     });
 
