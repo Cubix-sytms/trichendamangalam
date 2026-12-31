@@ -49,6 +49,8 @@ export class DevoteeledgerComponent {
   loading: boolean;
   previousBalances: { [mid: string]: number } = {};
   groupedData: { [mid: string]: ReportData[] } = {};
+  private priorPendingRows: any[] = [];
+  private priorCollectRows: any[] = [];
 
   currentDate: string = '';
   currentPage: number = 1;
@@ -304,6 +306,46 @@ export class DevoteeledgerComponent {
     });
   }
 
+  private normalizeDateKey(val: unknown): string {
+    const s = String(val ?? '').trim();
+    const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    const ymd = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+    if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+    return '';
+  }
+
+  private normalizeMobileKey(val: unknown): string {
+    const raw = String(val ?? '').trim();
+    if (!raw || raw === '0') return '';
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 10) return digits.slice(-10);
+    if (digits.length >= 7) return digits;
+    return '';
+  }
+
+  private deduplicateCollectRows(rows: any[]): any[] {
+    const seen = new Set<string>();
+    const result: any[] = [];
+    for (const item of rows) {
+      const status = String(item?.TrnStatus ?? '').trim().toUpperCase();
+      if (status === 'C') continue;
+      const mobileKey = this.normalizeMobileKey(item?.MobileNo ?? item?.Mobile ?? item?.mobileNo ?? item?.mobile);
+      const nameKey = String(item?.Name ?? '').trim().toLowerCase();
+      const key = [
+        String(item?.BillNo ?? '').trim().toLowerCase(),
+        this.normalizeDateKey(item?.BillDate),
+        Number(item?.Amount ?? item?.Rate ?? 0).toFixed(2),
+        mobileKey || nameKey,
+      ].join('|');
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(item);
+      }
+    }
+    return result;
+  }
+
   // Call your API service to get the report data
   fetchReportData(type: string, fromDate: string, toDate: string): void {
     this.loading = true;
@@ -312,17 +354,56 @@ export class DevoteeledgerComponent {
       FromDate: fromDate,
       ToDate: toDate,
     };
-    this.service.getReport(payLoad).subscribe({
-      next: (data) => {
-        console.log('Fetched report data:', data);
-        this.data = data;
-        this.bdata = data;
+    const priorFromDate = '2000-01-01';
+    const priorToDate = fromDate;
+
+    forkJoin({
+      ledgerData: this.service.getReport(payLoad).pipe(catchError(() => of([]))),
+      pendingData: this.service
+        .getReport({ Type: 'CreditPending', FromDate: priorFromDate, ToDate: priorToDate })
+        .pipe(catchError(() => of([]))),
+      creditCollectData: this.service
+        .getReport({ Type: 'CreditCollect', FromDate: priorFromDate, ToDate: priorToDate })
+        .pipe(catchError(() => of([]))),
+      devoteeCollectData: this.service
+        .getReport({ Type: 'DevotteCreditCollect', FromDate: priorFromDate, ToDate: priorToDate })
+        .pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ ledgerData, pendingData, creditCollectData, devoteeCollectData }) => {
+        const fromKey = this.normalizeDateKey(fromDate);
+        const rawPending = Array.isArray(pendingData) ? pendingData : [];
+        const rawCollect = this.deduplicateCollectRows([
+          ...(Array.isArray(creditCollectData) ? creditCollectData : []),
+          ...(Array.isArray(devoteeCollectData) ? devoteeCollectData : []),
+        ]);
+
+        this.priorPendingRows = fromKey
+          ? rawPending.filter((r: any) => {
+              const status = String(r?.TrnStatus ?? '').trim().toUpperCase();
+              const d = this.normalizeDateKey(r?.BillDate ?? r?.Billdate);
+              return status !== 'C' && d && d < fromKey;
+            })
+          : [];
+        this.priorCollectRows = fromKey
+          ? rawCollect.filter((r: any) => {
+              const d = this.normalizeDateKey(r?.BillDate ?? r?.Billdate);
+              return d && d < fromKey;
+            })
+          : [];
+
+        this.data = Array.isArray(ledgerData) ? ledgerData : [];
+        this.bdata = this.data;
+        this.previousBalances = {};
         this.loading = false;
         this.groupData();
-        console.log(this.groupedData);
       },
       error: (error) => {
         console.error('Error fetching report data:', error);
+        this.data = [];
+        this.bdata = [];
+        this.priorPendingRows = [];
+        this.priorCollectRows = [];
+        this.loading = false;
       },
     });
   }
@@ -456,6 +537,22 @@ export class DevoteeledgerComponent {
     return entry ? entry.Mobile || '' : '';
   }
   fetchOpeningBalance(mid: string) {
+    const mobileKey = this.normalizeMobileKey(this.getMobileNumber(mid));
+    if (mobileKey) {
+      const priorPaid = this.priorCollectRows
+        .filter((r: any) => this.normalizeMobileKey(r?.MobileNo ?? r?.Mobile ?? r?.mobileNo ?? r?.mobile) === mobileKey)
+        .reduce((sum: number, r: any) => sum + (Number(r?.Amount ?? r?.Rate ?? 0) || 0), 0);
+      const priorDue = this.priorPendingRows
+        .filter((r: any) => this.normalizeMobileKey(r?.MobileNo ?? r?.Mobile ?? r?.mobileNo ?? r?.mobile) === mobileKey)
+        .reduce(
+          (sum: number, r: any) =>
+            sum + (Number(r?.Amount ?? (Number(r?.Rate ?? 0) * Number(r?.Qty ?? 1))) || 0),
+          0
+        );
+      this.previousBalances[mid] = priorPaid - priorDue;
+      return;
+    }
+
     const creditPayload = {
       Type: 'DevoteeCredit',
       FromDate: this.fromDate,
