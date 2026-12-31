@@ -376,8 +376,17 @@ export class ReportSalesitemComponent {
   }
 
   formatDateToDDMMYYYY(date: string): string {
-    const [year, month, day] = date.split('-');
-    return `${day}-${month}-${year}`;
+    const raw = String(date ?? '').trim();
+    if (!raw) return '';
+    const ymd = raw.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+    if (ymd) {
+      return `${ymd[3].padStart(2, '0')}-${ymd[2].padStart(2, '0')}-${ymd[1]}`;
+    }
+    const dmy = raw.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);
+    if (dmy) {
+      return `${dmy[1].padStart(2, '0')}-${dmy[2].padStart(2, '0')}-${dmy[3]}`;
+    }
+    return raw;
   }
 
   generatePDF() {
