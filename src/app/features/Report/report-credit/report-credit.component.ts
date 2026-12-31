@@ -419,7 +419,7 @@ export class ReportCreditComponent {
     }
 
     return Array.from(groups.values())
-      .filter((g) => g.due > 0 || g.paid > 0)
+      .filter((g) => g.due > g.paid)
       .map((g) => {
         const masterName = g.mobileKey ? (devoteeNameByMobile.get(g.mobileKey) || '') : '';
         const devoteeName = masterName || g.collectName || g.pendingName || '';
@@ -442,25 +442,28 @@ export class ReportCreditComponent {
 
   fetchReportData(type: string, fromDate: string, toDate: string): void {
     this.loading = true;
+    // Always fetch across all dates so uncleared dues remain visible regardless of the date filter
+    const allTimeFromDate = '2000-01-01';
+    const allTimeToDate = `${new Date().getFullYear() + 1}-12-31`;
     const duePayload = {
       Type: 'DevoteeDueRpt',
-      FromDate: fromDate,
-      ToDate: toDate,
+      FromDate: allTimeFromDate,
+      ToDate: allTimeToDate,
     };
     const pendingPayload = {
       Type: 'CreditPending',
-      FromDate: fromDate,
-      ToDate: toDate,
+      FromDate: allTimeFromDate,
+      ToDate: allTimeToDate,
     };
     const creditCollectPayload = {
       Type: 'CreditCollect',
-      FromDate: fromDate,
-      ToDate: toDate,
+      FromDate: allTimeFromDate,
+      ToDate: allTimeToDate,
     };
     const devoteeCollectPayload = {
       Type: 'DevotteCreditCollect',
-      FromDate: fromDate,
-      ToDate: toDate,
+      FromDate: allTimeFromDate,
+      ToDate: allTimeToDate,
     };
 
     forkJoin({
@@ -507,7 +510,7 @@ export class ReportCreditComponent {
                   Paid: this.getMemberPaid(item),
                 };
               })
-              .filter((item: any) => item.Due > 0 || item.Paid > 0)
+              .filter((item: any) => item.Due > item.Paid)
           : [];
 
         if (normalizedDueRows.length > 0) {
