@@ -55,12 +55,12 @@
   
       <ng-container matColumnDef="Rate">
         <th mat-header-cell *matHeaderCellDef> Rate </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Rate }} </td>
+        <td mat-cell *matCellDef="let element"> {{ element.Rate | number : '1.2-2' }} </td>
       </ng-container>
   
       <ng-container matColumnDef="Amount">
         <th mat-header-cell *matHeaderCellDef> Amount </th>
-        <td mat-cell *matCellDef="let element"> {{ element.Amount }} </td>
+        <td mat-cell *matCellDef="let element"> {{ element.Amount | number : '1.2-2' }} </td>
       </ng-container>
   
       

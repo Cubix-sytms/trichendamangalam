@@ -62,7 +62,7 @@
       <td>{{ orderDetails.Star }}<ng-container *ngIf="orderDetails.Star2">,<br>{{ orderDetails.Star2 }}</ng-container><ng-container *ngIf="orderDetails.Star3">,<br>{{ orderDetails.Star3 }}</ng-container></td>
       <td>{{ orderDetails.Qty }}</td>
       <td>{{ formatDateToDDMMYYYY(orderDetails.EvazDate) }}</td>
-      <td>₹{{ orderDetails.Amount }}</td>
+      <td>₹{{ orderDetails.Amount | number : '1.2-2' }}</td>
     </tr>
   </table>
 

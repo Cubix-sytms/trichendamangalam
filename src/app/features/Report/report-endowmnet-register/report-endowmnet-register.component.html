@@ -82,7 +82,7 @@
                   </div>
                 </div>
               </td>
-              <td *ngIf="columns['amount']">{{memeber.Amount !=0 ? memeber.Amount:"Not given"}}
+              <td *ngIf="columns['amount']">{{ memeber.Amount != 0 ? (memeber.Amount | number : '1.2-2') : "Not given" }}
              
               </td>
                  <td *ngIf="columns['purpose']">{{memeber.VazhId!=0?getVazhipadNAmeById(memeber.VazhId):"--"}}</td>

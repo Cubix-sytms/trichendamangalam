@@ -55,7 +55,7 @@
                 <td *ngIf="columns['mobileNo']">{{member.MobileNo}}</td>
                 <!-- <td>{{member.Qty}}</td>
                 <td style="text-align: right;">{{member.Rate}}</td> -->
-                <td *ngIf="columns['amount']" style="text-align: right;">{{member.Amount}}</td>
+                <td *ngIf="columns['amount']" style="text-align: right;">{{ member.Amount | number : '1.2-2' }}</td>
                 <!-- <td>{{member.TrnMode}}</td> -->
               </tr>
             </tbody>
