@@ -960,7 +960,19 @@ export class SearchByBillNumberComponent {
         {},
       );
 
-      const maxRowsPerPage = 5; // Maximum rows per page
+      const maxLinesPerPage = 5; // Maximum visual lines per page
+      const estimateItemLines = (item: any): number => {
+        const charsPerLine = 22;
+        const nameLen = String(item.Name || '').trim().length;
+        let lines = Math.max(1, Math.ceil(nameLen / charsPerLine));
+        if (item.Name2 && String(item.Name2).trim() !== '') {
+          lines += Math.max(1, Math.ceil(String(item.Name2).trim().length / charsPerLine));
+        }
+        if (item.Remarks && String(item.Remarks).trim() !== '') {
+          lines += Math.max(1, Math.ceil((String(item.Remarks).trim().length + 7) / charsPerLine));
+        }
+        return lines;
+      };
       let allReceiptsContent = '';
       // Variable to store the total amount of all pages
 
@@ -977,10 +989,22 @@ export class SearchByBillNumberComponent {
           isIndividual: (it: any) => this.isIndividualReceipt(it),
         });
 
-        // Split items into pages
-        const pages = [];
-        for (let i = 0; i < uniqueNamesItems.length; i += maxRowsPerPage) {
-          pages.push(uniqueNamesItems.slice(i, i + maxRowsPerPage));
+        // Split items into pages based on estimated visual lines so rows never overlap footer
+        const pages: any[][] = [];
+        let currentPage: any[] = [];
+        let currentPageLines = 0;
+        for (const item of uniqueNamesItems) {
+          const itemLines = estimateItemLines(item);
+          if (currentPage.length > 0 && currentPageLines + itemLines > maxLinesPerPage) {
+            pages.push(currentPage);
+            currentPage = [];
+            currentPageLines = 0;
+          }
+          currentPage.push(item);
+          currentPageLines += itemLines;
+        }
+        if (currentPage.length > 0) {
+          pages.push(currentPage);
         }
 
         // Render each page
@@ -1034,36 +1058,30 @@ export class SearchByBillNumberComponent {
             `;
 
           // Render rows in the current page
-          page.forEach((item: any, rowIndex: number) => {
-            let rowTop = 5 + rowIndex * 0.5; // Adjust row spacing
+          let rowsHtml = '';
+          let lastTotalAmt = '';
+          page.forEach((item: any) => {
             const amount = item.Qty * item.Rate;
             grandTotalAmount += amount; // Add the amount to the grand total
-            receiptContent += `
-            <div style="position: absolute; left:1cm; font-size:11pt;font-weight:bold; top: ${rowTop}cm; max-width: 8cm; white-space: pre-wrap; word-wrap: break-word; line-height: 1.2em;">${item.Name
-              }<br/>${item.Name2
-                ? `<div style="margin-top: 0.1mm;">${item.Name2}</div>`
-                : ''
-              }
-            </br>
-               ${item.Remarks && item.Remarks.toString().trim() !== ''
-                ? `<div style="margin-top:0px;padding-top:0px;margin-bottom:0px;padding-bottom:5px;">Remark:${item.Remarks}</div>`
-                : ''
-              }
-            </div>
-            <div style="position: absolute; left: 7cm; font-size:9pt;font-weight:bold; top: ${rowTop}cm; max-width: 8cm; white-space: pre-wrap; word-wrap: break-word; line-height: 1.2em;">${this.getStarbyId(
-                item.Star,
-              )}${item.Star2
-                ? `<div style="margin-top: 0.1mm;">${this.getStarbyId(item.Star2)}</div>`
-                : ''}
-              </div>
-            
-            <div style="position: absolute;  left: 10cm;font-size:9pt; top: ${rowTop}cm;">${amount}</div>
-
-           <div style="position: absolute; left: 7.3cm; top: 9.6cm; font-weight: bold; font-size: 10pt;">
-        Grand Total: ${item.TotalAmt}
-      </div>
-            `;
+            lastTotalAmt = item.TotalAmt;
+            rowsHtml += `
+              <tr>
+                <td style="width: 5.8cm; padding: 0 0.2cm 0.06cm 0; vertical-align: top; font-size: 10pt; font-weight: bold; line-height: 1.15; white-space: normal; word-wrap: break-word; overflow-wrap: break-word;"><div>${item.Name}</div>${item.Name2 ? `<div>${item.Name2}</div>` : ''}${item.Remarks && item.Remarks.toString().trim() !== '' ? `<div>Remark:${item.Remarks}</div>` : ''}</td>
+                <td style="width: 3cm; padding: 0 0.2cm 0.06cm 0.2cm; vertical-align: top; font-size: 9pt; font-weight: bold; line-height: 1.15;">
+                  ${this.getStarbyId(item.Star)}${item.Star2 ? `<div>${this.getStarbyId(item.Star2)}</div>` : ''}
+                </td>
+                <td style="width: 1.5cm; padding: 0 0 0.06cm 0; vertical-align: top; font-size: 9pt; font-weight: bold; line-height: 1.15;">
+                  ${amount}
+                </td>
+              </tr>`;
           });
+          receiptContent += `
+            <table style="position: absolute; left: 1cm; top: 5cm; width: 10.3cm; border-collapse: collapse; table-layout: fixed;">
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            <div style="position: absolute; left: 7.3cm; top: 9.6cm; font-weight: bold; font-size: 10pt;">
+              Grand Total: ${lastTotalAmt}
+            </div>`;
           receiptContent += `
         <div style="position: absolute; left: 10.5cm; top: 7.6cm; font-weight: bold; font-size: 12pt;">
           ${this.displayTrnsmode === 'EN' ? 0 : grandTotalAmount}
