@@ -471,78 +471,53 @@ export class AreareceiptComponent implements OnInit {
       }
     }
 
-    const currentRow = this.vazhipadinfo.at(index) as FormGroup;
-    const firstRow = this.vazhipadinfo.at(0) as FormGroup;
-    const firstName =
-      firstRow?.get('Name')?.value ||
-      (currentRow ? currentRow.get('Name')?.value : '');
-    const firstStar =
-      firstRow?.get('Star')?.value ||
-      (currentRow ? currentRow.get('Star')?.value : '');
-    const firstStarName =
-      firstRow?.get('starName')?.value ||
-      (currentRow ? currentRow.get('starName')?.value : '') ||
-      (firstStar ? this.getStarbyId(firstStar) : '');
+    const sourceRow =
+      index >= 0 && index < this.vazhipadinfo.length
+        ? (this.vazhipadinfo.at(index) as FormGroup)
+        : (this.vazhipadinfo.at(this.vazhipadinfo.length - 1) as FormGroup);
+    const prevName = sourceRow?.get('Name')?.value || '';
+    const prevStar = sourceRow?.get('Star')?.value || '';
+    const prevStarName =
+      sourceRow?.get('starName')?.value ||
+      (prevStar ? this.getStarbyId(prevStar) : '');
 
-    const firstVazhipad =
-      firstRow?.get('Vazhipad')?.value ||
-      (currentRow ? currentRow.get('Vazhipad')?.value : '');
-    const firstVazhid =
-      firstRow?.get('Vazhid')?.value ||
-      (currentRow ? currentRow.get('Vazhid')?.value : '');
-    const firstVMCode =
-      firstRow?.get('VM_Code')?.value ||
-      (currentRow ? currentRow.get('VM_Code')?.value : '');
-    const firstRate =
-      firstRow?.get('Rate')?.value ??
-      (currentRow ? currentRow.get('Rate')?.value : '');
-    const firstPrethista =
-      firstRow?.get('Prethista')?.value ||
-      (currentRow ? currentRow.get('Prethista')?.value : '');
-    const firstPMid =
-      firstRow?.get('PMid')?.value ||
-      (currentRow ? currentRow.get('PMid')?.value : '');
-    const firstVazhipadDate =
-      firstRow?.get('VazhipadDate')?.value ||
-      (currentRow ? currentRow.get('VazhipadDate')?.value : '');
-    const firstVTime =
-      firstRow?.get('VTime')?.value ??
-      (currentRow ? currentRow.get('VTime')?.value : '0');
-    const firstSingle =
-      firstRow?.get('SingleReceipt')?.value ||
-      (currentRow ? currentRow.get('SingleReceipt')?.value : 'N');
-    const firstVMSingle =
-      firstRow?.get('VM_SingleReceipt')?.value ||
-      (currentRow ? currentRow.get('VM_SingleReceipt')?.value : 'N');
-    const firstVMToken =
-      firstRow?.get('VM_Token')?.value ||
-      (currentRow ? currentRow.get('VM_Token')?.value : 'N');
+    const prevVazhipad = sourceRow?.get('Vazhipad')?.value || '';
+    const prevVazhid = sourceRow?.get('Vazhid')?.value || '';
+    const prevVMCode = sourceRow?.get('VM_Code')?.value || '';
+    const prevRate = sourceRow?.get('Rate')?.value ?? '';
+    const prevPrethista = sourceRow?.get('Prethista')?.value || '';
+    const prevPMid = sourceRow?.get('PMid')?.value || '';
+    const prevVazhipadDate = sourceRow?.get('VazhipadDate')?.value || '';
+    const prevVTime = sourceRow?.get('VTime')?.value ?? '0';
+    const prevSingle = sourceRow?.get('SingleReceipt')?.value || 'N';
+    const prevVMSingle = sourceRow?.get('VM_SingleReceipt')?.value || 'N';
+    const prevVMToken = sourceRow?.get('VM_Token')?.value || 'N';
 
     const newRow = this.createRow();
-    if (firstName && typeof firstName === 'string' && firstName.trim() !== '') {
+    if (prevName && typeof prevName === 'string' && prevName.trim() !== '') {
       newRow.patchValue({
-        Name: firstName,
-        Star: firstStar || '28',
-        starName: firstStarName || (firstStar ? this.getStarbyId(firstStar) : 'OM'),
+        Name: prevName,
+        Star: prevStar || '28',
+        starName: prevStarName || (prevStar ? this.getStarbyId(prevStar) : 'OM'),
       });
       this.autofilledRows.add(newRow);
     }
 
-    if (firstVazhipad && typeof firstVazhipad === 'string' && firstVazhipad.trim() !== '') {
-      const rateNum = (firstRate !== '' && firstRate !== null && firstRate !== undefined) ? Number(firstRate) : 0;
+    if (prevVazhipad && typeof prevVazhipad === 'string' && prevVazhipad.trim() !== '') {
+      const rateNum = (prevRate !== '' && prevRate !== null && prevRate !== undefined) ? Number(prevRate) : 0;
       newRow.patchValue({
-        Vazhipad: firstVazhipad,
-        Vazhid: firstVazhid,
-        VM_Code: firstVMCode,
-        Rate: firstRate,
+        Vazhipad: prevVazhipad,
+        Vazhid: prevVazhid,
+        VM_Code: prevVMCode,
+        Rate: prevRate,
         Amount: rateNum * (newRow.get('Qty')?.value || 1),
-        Prethista: firstPrethista,
-        PMid: firstPMid,
-        VazhipadDate: firstVazhipadDate,
-        VTime: firstVTime,
-        SingleReceipt: firstSingle,
-        VM_SingleReceipt: firstVMSingle,
-        VM_Token: firstVMToken,
+        Prethista: prevPrethista,
+        PMid: prevPMid,
+        VazhipadDate: prevVazhipadDate,
+        VTime: prevVTime,
+        SingleReceipt: prevSingle,
+        VM_SingleReceipt: prevVMSingle,
+        VM_Token: prevVMToken,
       });
     }
 
@@ -557,16 +532,16 @@ export class AreareceiptComponent implements OnInit {
     this.setupAutocomplete(index + 1);
     this.setupStarAutocomplete(index + 1);
 
-    if (firstVazhipad && typeof firstVazhipad === 'string' && firstVazhipad.trim() !== '') {
-      this.triggerVazhipadSelection(firstVazhipad, index + 1);
-      if (firstPrethista) {
-        newRow.get('Prethista')?.setValue(firstPrethista);
+    if (prevVazhipad && typeof prevVazhipad === 'string' && prevVazhipad.trim() !== '') {
+      this.triggerVazhipadSelection(prevVazhipad, index + 1);
+      if (prevPrethista) {
+        newRow.get('Prethista')?.setValue(prevPrethista);
       }
-      if (firstPMid) {
-        newRow.get('PMid')?.setValue(firstPMid);
+      if (prevPMid) {
+        newRow.get('PMid')?.setValue(prevPMid);
       }
-      if (firstVazhipadDate) {
-        newRow.get('VazhipadDate')?.setValue(firstVazhipadDate);
+      if (prevVazhipadDate) {
+        newRow.get('VazhipadDate')?.setValue(prevVazhipadDate);
       }
     }
 
@@ -604,14 +579,14 @@ export class AreareceiptComponent implements OnInit {
 
   onNameKeyDown(event: KeyboardEvent, index: number): void {
     const row = this.vazhipadinfo.at(index) as FormGroup;
-    const firstRow = this.vazhipadinfo.at(0) as FormGroup;
-    const firstName = firstRow?.get('Name')?.value?.trim();
+    const prevRow = index > 0 ? (this.vazhipadinfo.at(index - 1) as FormGroup) : null;
+    const prevName = prevRow?.get('Name')?.value?.trim();
     const currentName = row?.get('Name')?.value?.trim();
 
     const isAutofilled =
       row &&
       (this.autofilledRows.has(row) ||
-        (index > 0 && currentName && currentName === firstName));
+        (index > 0 && currentName && currentName === prevName));
 
     if ((event.key === ' ' || event.code === 'Space') && isAutofilled) {
       event.preventDefault();
@@ -880,9 +855,9 @@ export class AreareceiptComponent implements OnInit {
     const raw = (value ?? '').toString().trim().toLowerCase();
     const filteredList = raw
       ? this.VMList.filter((option) => {
-          const vmCode = option.VM_Code ? String(option.VM_Code).trim().toLowerCase() : '';
-          return vmCode.includes(raw);
-        })
+        const vmCode = option.VM_Code ? String(option.VM_Code).trim().toLowerCase() : '';
+        return vmCode.includes(raw);
+      })
       : [...this.VMList];
 
     return filteredList.sort((a, b) => {
@@ -1418,9 +1393,9 @@ export class AreareceiptComponent implements OnInit {
           const existingPmId = selectedRow.get('PMid')?.value;
           const matchingOption = existingName
             ? options.find((opt: any) => (isEn ? opt.name : opt.rname) === existingName) ||
-              (existingPmId !== undefined && existingPmId !== null && String(existingPmId).trim() !== ''
-                ? options.find((opt: any) => String(opt.id) === String(existingPmId))
-                : null)
+            (existingPmId !== undefined && existingPmId !== null && String(existingPmId).trim() !== ''
+              ? options.find((opt: any) => String(opt.id) === String(existingPmId))
+              : null)
             : null;
           const chosenOption = matchingOption || options[0];
           const chosenName = isEn ? chosenOption.name : chosenOption.rname;
@@ -2568,9 +2543,12 @@ export class AreareceiptComponent implements OnInit {
         }
       }
 
-      const nextElement = rowFormElements.find(
-        (el) => el.getAttribute('formControlName')?.toLowerCase() === nextField?.toLowerCase(),
-      );
+      const nextElement =
+        nextField?.toLowerCase() === 'vazhipaddate'
+          ? (document.getElementById(`VazhipadDate-${rowIndex}`) as HTMLElement | null)
+          : rowFormElements.find(
+              (el) => el.getAttribute('formControlName')?.toLowerCase() === nextField?.toLowerCase(),
+            );
 
       if (nextElement) {
         nextElement.focus();
@@ -2871,6 +2849,97 @@ export class AreareceiptComponent implements OnInit {
       if (vmToken == 'Y' && selectedvazhid) {
         this.setTocken(index, selectedvazhid, pmid, true);
       }
+    }
+  }
+
+  formatDisplayDate(value: any): string {
+    if (!value) return '';
+    if (value instanceof Date && !isNaN(value.getTime())) {
+      const dd = String(value.getDate()).padStart(2, '0');
+      const mm = String(value.getMonth() + 1).padStart(2, '0');
+      const yyyy = value.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+    const str = String(value).trim();
+    const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) {
+      return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+    }
+    const dmyMatch = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      return `${dmyMatch[1]}-${dmyMatch[2]}-${dmyMatch[3]}`;
+    }
+    return '';
+  }
+
+  private parseDmyToIso(value: string): string | null {
+    const match = String(value || '').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (!match) return null;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) {
+      return null;
+    }
+    const parsed = new Date(year, month - 1, day);
+    if (
+      parsed.getFullYear() !== year ||
+      parsed.getMonth() !== month - 1 ||
+      parsed.getDate() !== day
+    ) {
+      return null;
+    }
+    return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  onDateTextInput(event: Event, index: number): void {
+    const input = event.target as HTMLInputElement;
+    const digits = (input.value || '').replace(/\D/g, '').slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+    }
+    if (input.value !== formatted) {
+      input.value = formatted;
+    }
+    if (digits.length === 8) {
+      const iso = this.parseDmyToIso(formatted);
+      const row = this.vazhipadinfo.at(index) as FormGroup;
+      if (iso && row) {
+        row.get('VazhipadDate')?.setValue(iso);
+        row.get('VazhipadDate')?.markAsTouched();
+        this.getAlreadybookedvazhipadQty(index);
+      }
+    }
+  }
+
+  onDateTextBlur(event: Event, index: number): void {
+    const input = event.target as HTMLInputElement;
+    const row = this.vazhipadinfo.at(index) as FormGroup;
+    if (!row) return;
+    const iso = this.parseDmyToIso(input.value);
+    if (iso) {
+      if (row.get('VazhipadDate')?.value !== iso) {
+        row.get('VazhipadDate')?.setValue(iso);
+        this.getAlreadybookedvazhipadQty(index);
+      }
+      input.value = this.formatDisplayDate(iso);
+    } else {
+      input.value = this.formatDisplayDate(row.get('VazhipadDate')?.value);
+    }
+  }
+
+  openNativeDatePicker(index: number): void {
+    const picker = document.getElementById(`nativeDate-${index}`) as
+      | (HTMLInputElement & { showPicker?: () => void })
+      | null;
+    if (!picker) return;
+    if (typeof picker.showPicker === 'function') {
+      picker.showPicker();
+    } else {
+      picker.click();
     }
   }
 

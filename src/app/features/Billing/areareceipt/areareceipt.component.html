@@ -424,9 +424,24 @@
 
                     <div class="field floating-field date-field">
 
-                      <input type="date" class="field-input" id="VazhipadDate-{{ i }}" formControlName="VazhipadDate"
+                      <input type="text" class="field-input date-text-input" id="VazhipadDate-{{ i }}"
+                        placeholder="dd-mm-yyyy" maxlength="10" inputmode="numeric" autocomplete="off"
+                        [value]="formatDisplayDate(row.get('VazhipadDate')?.value)"
+                        [readonly]="row.get('VM_Receipt')?.value === 'Y'"
+                        (input)="onDateTextInput($event, i)"
+                        (blur)="onDateTextBlur($event, i)"
+                        (keydown)="navigateToNext($event, i, 'VTime')" />
+
+                      <input type="date" class="native-date-picker" id="nativeDate-{{ i }}"
+                        formControlName="VazhipadDate" tabindex="-1" aria-hidden="true"
                         [readonly]="row.get('VM_Receipt')?.value === 'Y'" [attr.min]="row.get('dateToSet')?.value"
-                        (input)="getAlreadybookedvazhipadQty(i)" (keydown)="navigateToNext($event, i, 'VTime')" />
+                        (input)="getAlreadybookedvazhipadQty(i)" />
+
+                      <button *ngIf="row.get('VM_Receipt')?.value !== 'Y'" type="button"
+                        class="native-date-trigger" tabindex="-1" aria-label="Pick date" title="Pick date"
+                        (click)="openNativeDatePicker(i)">
+                        <mat-icon>calendar_today</mat-icon>
+                      </button>
 
                       <label for="VazhipadDate-{{ i }}">{{ 'DATE' | translate }}</label>
 
@@ -445,7 +460,9 @@
 
                     <div class="field floating-field date-field">
 
-                      <input type="date" class="field-input" formControlName="toDate" readonly />
+                      <input type="text" class="field-input date-text-input"
+                        placeholder="dd-mm-yyyy"
+                        [value]="formatDisplayDate(row.get('toDate')?.value)" readonly />
 
                       <label>To date</label>
 
