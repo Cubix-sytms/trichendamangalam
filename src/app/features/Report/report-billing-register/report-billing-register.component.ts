@@ -466,6 +466,23 @@ export class ReportBillingRegisterComponent implements OnInit {
     // ===== CREATE SHEET =====
     const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(sheetData);
 
+    // Format numeric amount columns to 2 decimal places in Excel
+    const amountHeaders = new Set(['Cash', 'UPI', 'Cheque', 'M.Order', 'Debit', 'Bank', 'Online', 'Due', 'Total']);
+    const headerRowIndex = sheetData.findIndex((r) => Array.isArray(r) && r.includes('Total'));
+    if (headerRowIndex !== -1) {
+      for (let r = headerRowIndex + 1; r < sheetData.length; r++) {
+        headers.forEach((h, c) => {
+          if (amountHeaders.has(h)) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            const cell = worksheet[addr];
+            if (cell && typeof cell.v === 'number') {
+              cell.z = '0.00';
+            }
+          }
+        });
+      }
+    }
+
     // Column widths
     worksheet['!cols'] = headers.map((h) => {
       if (h === 'Sl No') return { wch: 8 };

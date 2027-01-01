@@ -143,36 +143,36 @@
                   </td>
                   <td *ngIf="isColumnVisible('cash')" class="number col-cash"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "CS" ? item.TotalAmt : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "CS" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('upi')" class="number col-upi"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "UP" ? item.TotalAmt : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "UP" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('cheque')" class="number col-cheque"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "CH" ? item.TotalAmt : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "CH" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <!-- <td *ngIf="isColumnVisible('mOrder')" class="number col-morder"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "MO" ? item.TotalAmt : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "MO" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td> -->
                   <td *ngIf="isColumnVisible('debit')" class="number col-debit"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "DE" ? item.TotalAmt : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "DE" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('bank')" class="number col-bank"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "ON" ? item.TotalAmt.toFixed(2) : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "ON" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('online')" class="number col-online"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
                     {{ isRedText(item) ? "-" : "" }}
-                    {{ item.TrnsMode === "OL" ? item.TotalAmt.toFixed(2) : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "OL" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('due')" class="number col-due"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
-                    {{ item.TrnsMode === "CR" ? item.TotalAmt.toFixed(2) : (0 | number: "1.2-2") }}
+                    {{ (item.TrnsMode === "CR" ? item.TotalAmt : 0) | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('total')" class="number col-total"
                     [ngStyle]="isRedText(item) ? { color: 'red' } : {}">
@@ -182,7 +182,7 @@
                       ? "-"
                       : ""
                       }}</span>
-                    {{ item.TotalAmt.toFixed(2) | number: "1.2-2" }}
+                    {{ item.TotalAmt | number: "1.2-2" }}
                   </td>
                 </tr>
               </tbody>
@@ -219,7 +219,7 @@
                     {{ getColumnTotal("OL") | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('due')" class="total number col-due">
-                    {{ "-" + getColumnTotal("CR") | number: "1.2-2" }}
+                    {{ -getColumnTotal("CR") | number: "1.2-2" }}
                   </td>
                   <td *ngIf="isColumnVisible('total')" class="total number col-total">
                     {{ getGrandTotal() | number: "1.2-2" }}
