@@ -32,8 +32,8 @@
                   [appNameTransliteration]="nameEntryLanguage" autocomplete="off"
                   [ngClass]="{'is-invalid': nadavaravForm.get('Name')?.invalid && nadavaravForm.get('Name')?.touched}" />
                 <select class="name-language-select" [value]="nameEntryLanguage"
-                  (change)="nameEntryLanguage = $any($event.target).value"
-                  aria-label="Name input language" title="Name input language">
+                  (change)="nameEntryLanguage = $any($event.target).value" aria-label="Name input language"
+                  title="Name input language">
                   <option value="ml">ML</option>
                   <option value="hi">HI</option>
                   <option value="en">EN</option>
@@ -62,11 +62,11 @@
               <input id="nv-description" type="text" formControlName="Description"
                 [placeholder]="'PLACEHOLDER.Description' | translate" />
             </div>
-            <div class="nv-field nv-span-2">
+            <!-- <div class="nv-field nv-span-2">
               <label for="nv-mobile">{{ 'PLACEHOLDER.PHONE' | translate }}</label>
               <input id="nv-mobile" type="text" formControlName="Mobile" maxlength="10" inputmode="numeric"
                 [placeholder]="'PLACEHOLDER.MOBILENUMBER' | translate" />
-            </div>
+            </div> -->
           </div>
 
           <div class="nv-section-label nv-divider-label">ITEM &amp; RECEIPT DETAILS</div>
